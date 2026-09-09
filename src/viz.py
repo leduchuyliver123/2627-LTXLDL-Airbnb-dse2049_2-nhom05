@@ -1,0 +1,1 @@
+#   sinh hình vào figures/
