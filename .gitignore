@@ -1,0 +1,48 @@
+# Dữ liệu thô Inside Airbnb — bắt buộc theo đề
+/data/raw/
+
+# API key và cấu hình môi trường riêng
+.env
+.env.*
+!.env.example
+!.env.template
+
+# Môi trường Python ảo
+.venv/
+venv/
+env/
+ENV/
+
+# Python cache và bytecode
+__pycache__/
+*.py[cod]
+
+# Cache của Jupyter Notebook
+.ipynb_checkpoints/
+
+# Cache kiểm thử và kiểm tra mã
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Kết quả đóng gói Python
+build/
+dist/
+*.egg-info/
+
+# File log và file tạm
+*.log
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# File hệ điều hành
+.DS_Store
+Thumbs.db
+desktop.ini

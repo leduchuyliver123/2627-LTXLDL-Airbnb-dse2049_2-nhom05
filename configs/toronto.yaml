@@ -1,0 +1,33 @@
+data_code: DSE2049-C02-G05-toronto
+class_name: UET.DSE2049 2
+group: 5
+data_root: canada/on/toronto
+currency: CAD
+
+snapshots:
+  - "2025-09-11"
+  - "2025-12-12"
+  - "2026-03-19"
+  - "2026-06-15"
+
+expected:
+  listings_dong: 1000
+  calendar_dong: 365000
+  reviews_dong: 5000
+  entire_home: 875
+  private_room: 125
+
+zero_reviews_by_snapshot: [50, 30, 25, 25]
+missing_price_last: 20
+llm_sample_size: 1000
+manual_sample_size: 100
+
+# Gợi ý ban đầu cho câu 4.
+# Nhóm điều chỉnh theo các KPI/phân tích thực sự dự định làm.
+analysis_columns:
+  - room_type
+  - neighbourhood_cleansed
+  - availability_365
+  - minimum_nights
+  - number_of_reviews
+  - price
