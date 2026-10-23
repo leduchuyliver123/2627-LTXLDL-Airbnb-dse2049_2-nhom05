@@ -1,6 +1,4 @@
-data_code: DSE2049-C02-G05-toronto
-class_name: UET.DSE2049 2
-group: 5
+city: toronto
 data_root: canada/on/toronto
 currency: CAD
 
@@ -10,24 +8,77 @@ snapshots:
   - "2026-03-19"
   - "2026-06-15"
 
-expected:
-  listings_dong: 1000
-  calendar_dong: 365000
-  reviews_dong: 5000
-  entire_home: 875
-  private_room: 125
+qa:
+  # null: chưa áp dụng ngưỡng này.
+  price_max_clip: 10000
+  minimum_nights_flag_value: 999
+  min_nights_cap: null
+  # Gắn cờ ngoại lai trước; chỉ sửa dữ liệu khi có lý do.
+  outlier_action: flag
 
-zero_reviews_by_snapshot: [50, 30, 25, 25]
-missing_price_last: 20
-llm_sample_size: 1000
-manual_sample_size: 100
+  # Khóa kiểm tra trùng của từng bảng.
+  dedupe_keys:
+    listings: [snapshot_date, id]
+    calendar: [snapshot_date, listing_id, date]
+    reviews: [snapshot_date, id]
 
-# Gợi ý ban đầu cho câu 4.
-# Nhóm điều chỉnh theo các KPI/phân tích thực sự dự định làm.
-analysis_columns:
-  - room_type
-  - neighbourhood_cleansed
-  - availability_365
-  - minimum_nights
-  - number_of_reviews
-  - price
+kpi:
+  area_col: neighbourhood_cleansed
+
+  # Tám vùng chữ nhật được phân công.
+  analysis_area_col: analysis_area
+
+  # Chỉ dùng giá tại mốc này để phân tích.
+  price_snapshot: "2026-06-15"
+
+llm:
+  provider: gemini
+  model: null                     # Người phụ trách LLM bổ sung.
+  api_key_env: GEMINI_API_KEY      # Tên biến môi trường, không phải khóa.
+
+  sample_size: 1000
+  manual_sample_size: 100
+
+  aspects:
+    - vị trí
+    - sạch sẽ
+    - chủ nhà
+    - giá trị
+    - tiện nghi
+    - độ ồn
+    - an toàn
+
+  cache: data/processed/llm_cache.jsonl
+
+seed: 42
+
+# Các mục bổ sung để tương thích với src/config.py đã hướng dẫn.
+assignment:
+  class_name: UET.DSE2049 2
+  group: 5
+  data_code: DSE2049-C02-G05-toronto
+  listing_sheet: Listing
+  review_sheet: Review
+  expected_listings: 1000
+  expected_reviews: 5000
+
+inputs:
+  assignment_excel: phan_cong.xlsx
+  listing_ids: listing_ids.csv
+  review_ids: review_ids.csv
+
+paths:
+  raw: data/raw
+  processed: data/processed
+  samples: data/samples
+  reports: reports
+  figures: figures
+download:
+  connect_timeout: 15
+  read_timeout: 120
+  retries: 2
+  chunksize: 100000
+prepare:
+  snapshot: null       # null: chọn snapshot mới nhất đã lọc thành công.
+  review_count: 50      # Tối đa 50 review ID cho bộ mẫu thử.
+  calendar_days: 7      # Lấy tối đa 7 ngày phân biệt cho mỗi listing.
