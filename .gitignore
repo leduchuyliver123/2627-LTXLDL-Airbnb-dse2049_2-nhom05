@@ -1,9 +1,6 @@
 # Dữ liệu thô Inside Airbnb — bắt buộc theo đề
 /data/raw/
-
-# Bộ mẫu phát triển được tạo lại bằng --prepare-samples
 /data/samples/
-
 # API key và cấu hình môi trường riêng
 .env
 .env.*

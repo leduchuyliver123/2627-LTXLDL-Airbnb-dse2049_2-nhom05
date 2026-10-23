@@ -10,7 +10,7 @@ snapshots:
 
 qa:
   # null: chưa áp dụng ngưỡng này.
-  price_max_clip: 10000
+  price_max_clip: 10000  # ben tự chỉnh sửa số liệu nhé
   minimum_nights_flag_value: 999
   min_nights_cap: null
   # Gắn cờ ngoại lai trước; chỉ sửa dữ liệu khi có lý do.

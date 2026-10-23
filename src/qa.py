@@ -35,7 +35,7 @@
         "manual_ids_found": None,
 
         # Tệp sau khi lọc
-        "output_path": "<raw>/2025-09-11/listings_filtered.csv.gz",
+        "output_path": "<raw>/2025-09-11/listings_filtered.csv.gz", -> Đoạn cần dùng để QA
         "output_bytes": 632883,
     },
 
