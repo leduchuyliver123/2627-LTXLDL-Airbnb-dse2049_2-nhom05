@@ -1,1 +1,3 @@
 #   phương pháp đối chứng không LLM
+def run_baseline(config, reviews):
+    ...
