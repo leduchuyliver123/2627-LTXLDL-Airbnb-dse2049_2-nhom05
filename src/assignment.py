@@ -40,28 +40,70 @@ def _select_assignment(book, sheet_name, columns, assignment):
 
     return selected
 
+def _select_areas(book, assignment):
+    sheet_name = assignment["area_sheet"]
+    columns = ["Thành phố", "analysis_area", "lon_min", "lat_min", "lon_max", "lat_max"]
 
-_COLUMNS = {
-    "listing_ids": ["Lớp", "Nhóm", "Mã dữ liệu", "listing_id", "analysis_area"],
-    "review_ids": ["Lớp", "Nhóm", "Mã dữ liệu", "review_id", "listing_id", "Mẫu LLM", "Nhãn tay"],}
+    if sheet_name not in book.sheet_names:
+        raise ValueError(f"Area sheet not found: {sheet_name}")
+
+    frame = book.parse(sheet_name=sheet_name, dtype="string", keep_default_na=False, usecols=lambda name: str(name).strip() in columns)
+    frame.columns = frame.columns.str.strip()
+
+    if frame.columns.duplicated().any() or not set(columns) <= set(frame.columns):
+        raise ValueError("Area sheet has missing or duplicate columns.")
+
+    frame = frame.loc[:, columns].copy()
+
+    for column in columns:
+        frame[column] = frame[column].str.strip()
+
+    city = str(assignment["area_city"]).strip().casefold()
+    frame = frame.loc[frame["Thành phố"].str.casefold().eq(city)].copy()
+    frame["analysis_area"] = frame["analysis_area"].str.upper()
+
+    expected = [str(value).strip().upper() for value in assignment["area_ids"]]
+
+    if not expected or len(expected) != len(set(expected)):
+        raise ValueError("assignment.area_ids must contain unique area codes.")
+
+    if frame["analysis_area"].duplicated().any() or set(frame["analysis_area"]) != set(expected):
+        raise ValueError("Area rows do not match assignment.area_ids.")
+
+    for column, limit in (("lon_min", 180), ("lon_max", 180), ("lat_min", 90), ("lat_max", 90)):
+        values = pd.to_numeric(frame[column].str.replace(",", ".", regex=False), errors="coerce")
+
+        if values.isna().any() or not values.between(-limit, limit).all():
+            raise ValueError(f"Invalid area coordinates: {column}")
+
+        frame[column] = values
+
+    if not (frame["lon_min"].lt(frame["lon_max"]) & frame["lat_min"].lt(frame["lat_max"])).all():
+        raise ValueError("Area minimum coordinates must be smaller than maximum coordinates.")
+
+    return frame.rename(columns={"Thành phố": "city"}).sort_values("analysis_area").reset_index(drop=True)
+
+_COLUMNS = {"listing_ids": ["Lớp", "Nhóm", "Mã dữ liệu", "listing_id", "analysis_area"],
+        "review_ids": ["Lớp", "Nhóm", "Mã dữ liệu", "review_id", "listing_id", "Mẫu LLM", "Nhãn tay"],}
 
 def prepare_assignment(config):
-    """Trích xuất, kiểm tra rồi lưu hai CSV phân công."""
+    """Đọc, kiểm tra và tạo CSV phân công cùng bảng ranh giới vùng."""
     excel_path = config["inputs"]["assignment_excel"]
     targets = {name: config["inputs"][name] for name in _COLUMNS}
+    targets["analysis_areas"] = config["inputs"]["analysis_areas"]
     assignment = config["assignment"]
 
     if not excel_path.is_file():
         raise FileNotFoundError(f"Assignment workbook not found: {excel_path}")
 
-    if excel_path in targets.values() or len(set(targets.values())) != 2:
-        raise ValueError("Workbook and assignment CSVs must have distinct paths.")
+    if excel_path in targets.values() or len(set(targets.values())) != len(targets):
+        raise ValueError("Workbook and generated CSVs must have distinct paths.")
 
     sheet_names = {
         "listing_ids": assignment.get("listing_sheet", "Listing"),
-        "review_ids": assignment.get("review_sheet", "Review"),}
+        "review_ids": assignment.get("review_sheet", "Review"),
+    }
 
-    print(f"Reading assignment workbook: {excel_path.name}", flush=True)
     frames = {}
 
     try:
@@ -70,36 +112,36 @@ def prepare_assignment(config):
                 print(f"Reading sheet: {sheet_names[name]}", flush=True)
                 frames[name] = _select_assignment(book, sheet_names[name], columns, assignment)
 
+            frames["analysis_areas"] = _select_areas(book, assignment)
+            unknown = set(frames["listing_ids"]["analysis_area"]) - set(frames["analysis_areas"]["analysis_area"])
+
+            if unknown:
+                raise ValueError(f"Assigned listings contain unknown areas: {sorted(unknown)}")
+
     except ImportError as error:
         raise ValueError("Reading XLSX requires openpyxl. Install requirements.txt.") from error
-
     except BadZipFile as error:
         raise ValueError(f"Invalid or damaged XLSX workbook: {excel_path}") from error
 
     staged = {}
 
     try:
-        # Ghi ra tệp tạm cùng thư mục với từng CSV đầu ra.
         for name, target in targets.items():
             target.parent.mkdir(parents=True, exist_ok=True)
-            # file tạm
             descriptor, temp_name = mkstemp(prefix=f".{target.name}.", suffix=".tmp", dir=target.parent)
             os.close(descriptor)
-
             staged[name] = Path(temp_name)
             frames[name].to_csv(staged[name], index=False, encoding="utf-8-sig")
 
-        # Dùng lại toàn bộ kiểm tra phân công đã viết.
         staged_config = {**config, "inputs": {**config["inputs"], **staged}}
         assigned = load_assignment(staged_config)
 
-        # Chỉ thay CSV đầu ra sau khi cả hai bảng đã hợp lệ.
         for name, temp_path in staged.items():
             temp_path.replace(targets[name])
-    # dọn file tạm
+
     finally:
         for temp_path in staged.values():
             temp_path.unlink(missing_ok=True)
 
-    print("Assignment CSVs created and validated.", flush=True)
+    print(f"Assignment CSVs created; analysis areas: {len(frames['analysis_areas'])}", flush=True)
     return assigned

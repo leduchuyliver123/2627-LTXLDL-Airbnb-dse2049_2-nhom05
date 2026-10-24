@@ -1,6 +1,7 @@
 # Dữ liệu thô Inside Airbnb — bắt buộc theo đề
 /data/raw/
 /data/samples/
+
 # API key và cấu hình môi trường riêng
 .env
 .env.*
@@ -49,6 +50,9 @@ desktop.ini
 # CSV phân công được pipeline tự sinh từ Excel
 /listing_ids.csv
 /review_ids.csv
-
+/analysis_areas.csv
 # File khóa tạm khi mở Excel
 ~$*.xlsx
+
+reports/*.json
+!reports/.gitkeep
