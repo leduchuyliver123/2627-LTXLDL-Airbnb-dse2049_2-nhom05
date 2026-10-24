@@ -59,6 +59,11 @@ assignment:
   data_code: DSE2049-C02-G05-toronto
   listing_sheet: Listing
   review_sheet: Review
+
+  area_sheet: Vùng
+  area_city: Toronto
+  area_ids: [A01, A02, A03, A04, A05, A06, A07, A08]
+
   expected_listings: 1000
   expected_reviews: 5000
 
@@ -66,6 +71,7 @@ inputs:
   assignment_excel: phan_cong.xlsx
   listing_ids: listing_ids.csv
   review_ids: review_ids.csv
+  analysis_areas: analysis_areas.csv
 
 paths:
   raw: data/raw
