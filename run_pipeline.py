@@ -5,6 +5,7 @@ from src.assignment import prepare_assignment
 from src.config import load_config
 from src.download import download_snapshots, filter_downloads
 from src.prepare import prepare_samples
+from src.qa import run_qa
 
 def main():
     parser = argparse.ArgumentParser(description="Airbnb data processing pipeline.")
@@ -12,10 +13,24 @@ def main():
     parser.add_argument("--force-download", action="store_true", help="Download files again.")
     parser.add_argument("--prepare-samples", action="store_true", help="Create development samples.")
     parser.add_argument("--assignment-only", action="store_true", help="Create assignment CSVs, then stop.")
+    parser.add_argument("--qa-only", action="store_true", help="Chỉ chạy QA trên các file *_filtered đã có.")
     args = parser.parse_args()
 
     try:
         config = load_config(args.config)
+
+        # Chạy riêng QA: không cần phan_cong.xlsx, không tải, không lọc lại.
+        if args.qa_only:
+            for path in config["paths"].values():
+                path.mkdir(parents=True, exist_ok=True)
+
+            records = [{"snapshot": snapshot, "table": table}
+                       for snapshot in config["snapshots"]
+                       for table in ("listings", "calendar", "reviews")]
+            qa_paths = run_qa(config, records)
+            print(f"QA xong: {sum(len(v) for v in qa_paths.values())} file")
+            return 0
+
         assigned = prepare_assignment(config)
 
         for path in config["paths"].values():
