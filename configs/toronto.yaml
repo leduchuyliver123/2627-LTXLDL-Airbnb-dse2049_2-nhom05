@@ -9,18 +9,72 @@ snapshots:
   - "2026-06-15"
 
 qa:
-  # null: chưa áp dụng ngưỡng này.
-  price_max_clip: 10000  # ben tự chỉnh sửa số liệu nhé
-  minimum_nights_flag_value: 999
-  min_nights_cap: null
+  # --- Giá (CAD / đêm) ---
+  price_min: 20
+  price_max_clip: 3000
+  # Đề: chỉ dùng giá ở mốc cuối (kpi.price_snapshot). Các mốc trước giá thiếu là bình thường -> không kiểm tra giá.
+  price_only_price_snapshot: true
   # Gắn cờ ngoại lai trước; chỉ sửa dữ liệu khi có lý do.
+  #   flag: giữ nguyên giá, chỉ gắn cờ | clip: kéo về [price_min, price_max_clip] | null: để trống
   outlier_action: flag
 
+  # --- Số đêm tối thiểu ---
+  minimum_nights_flag_value: 365   # lớn hơn số này bị gắn cờ
+  min_nights_cap: 365              # cột minimum_nights_clean bị chặn trên ở mức này (null: không chặn)
+
+  # --- Dòng trùng ---
+  duplicate_action: drop           # drop: xóa dòng trùng (giữ dòng đầu) | flag: chỉ gắn cờ
   # Khóa kiểm tra trùng của từng bảng.
   dedupe_keys:
     listings: [snapshot_date, id]
     calendar: [snapshot_date, listing_id, date]
     reviews: [snapshot_date, id]
+
+  # --- Cột bắt buộc phải có giá trị (rỗng -> qa_empty_<cột> = True) ---
+  required_columns:
+    listings: [id, price, neighbourhood_cleansed, analysis_area, latitude, longitude]
+    calendar: [listing_id, date, available]
+    reviews: [id, listing_id, date, comments]
+
+  # --- Khoảng giá trị hợp lệ cho cột số của listings: [nhỏ nhất, lớn nhất] ---
+  numeric_ranges:
+    accommodates: [1, 50]
+    bedrooms: [0, 20]
+    beds: [0, 30]
+    availability_365: [0, 366]
+    review_scores_rating: [0, 5]
+
+  # Tọa độ listing phải nằm trong vùng chữ nhật được giao (analysis_areas.csv)
+  check_area_box: true
+
+  # --- Số liệu tự kiểm tra theo đề (sheet «Hướng dẫn», mục 3-4); sai -> ghi "KHÔNG ĐẠT" trong reports/qa_checks.csv ---
+  expected:
+    listings_per_snapshot: 1000
+    calendar_rows_per_snapshot: 365000    # 365 ngày x 1.000 listing
+    reviews_per_snapshot: 5000
+    room_type_counts:
+      Entire home/apt: 875
+      Private room: 125
+    zero_review_listings:                 # số listing có number_of_reviews = 0 ở từng mốc
+      "2025-09-11": 50
+      "2025-12-12": 30
+      "2026-03-19": 25
+      "2026-06-15": 25
+    missing_price_at_price_snapshot: 20   # đúng 20 listing thiếu price ở mốc cuối
+    listings_per_area: [120, 130]         # mỗi vùng 120-130 listing
+
+  # --- Calendar ---
+  calendar_expected_days: 365      # mỗi listing có đủ số ngày này (null: lấy số ngày phổ biến nhất)
+
+  # --- Reviews ---
+  review_min_date: "2008-01-01"    # review cũ hơn ngày này là bất thường (Airbnb ra đời 2008)
+  min_comment_chars: 5             # comment ngắn hơn số ký tự này bị gắn cờ
+  # Review tự động của Airbnb (hủy đặt phòng...), không phải nhận xét thật -> gắn cờ để LLM bỏ qua
+  auto_comment_patterns:
+    - "host canceled this reservation"
+    - "host cancelled this reservation"
+    - "reservation was canceled"
+    - "automated posting"
 
 kpi:
   area_col: neighbourhood_cleansed

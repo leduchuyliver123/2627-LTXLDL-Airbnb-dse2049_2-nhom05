@@ -1,0 +1,32 @@
+﻿snapshot,table,check,expected,actual,passed
+2025-09-11,listings,số dòng (listings_per_snapshot),1000,1000,True
+2025-09-11,listings,room_type = Entire home/apt,875,875,True
+2025-09-11,listings,room_type = Private room,125,125,True
+2025-09-11,listings,số listing có number_of_reviews = 0,50,50,True
+2025-09-11,listings,"mỗi vùng có 120-130 listing (số vùng sai: 0, tổng vùng: 8)",0,0,True
+2025-09-11,calendar,số dòng (calendar_rows_per_snapshot),365000,365000,True
+2025-09-11,reviews,số dòng (reviews_per_snapshot),5000,5000,True
+2025-12-12,listings,số dòng (listings_per_snapshot),1000,1000,True
+2025-12-12,listings,room_type = Entire home/apt,875,875,True
+2025-12-12,listings,room_type = Private room,125,125,True
+2025-12-12,listings,số listing có number_of_reviews = 0,30,30,True
+2025-12-12,listings,"mỗi vùng có 120-130 listing (số vùng sai: 0, tổng vùng: 8)",0,0,True
+2025-12-12,calendar,số dòng (calendar_rows_per_snapshot),365000,365000,True
+2025-12-12,reviews,số dòng (reviews_per_snapshot),5000,5000,True
+2026-03-19,listings,số dòng (listings_per_snapshot),1000,1000,True
+2026-03-19,listings,room_type = Entire home/apt,875,875,True
+2026-03-19,listings,room_type = Private room,125,125,True
+2026-03-19,listings,số listing có number_of_reviews = 0,25,25,True
+2026-03-19,listings,"mỗi vùng có 120-130 listing (số vùng sai: 0, tổng vùng: 8)",0,0,True
+2026-03-19,calendar,số dòng (calendar_rows_per_snapshot),365000,365000,True
+2026-03-19,reviews,số dòng (reviews_per_snapshot),5000,5000,True
+2026-06-15,listings,số dòng (listings_per_snapshot),1000,1000,True
+2026-06-15,listings,room_type = Entire home/apt,875,875,True
+2026-06-15,listings,room_type = Private room,125,125,True
+2026-06-15,listings,số listing có number_of_reviews = 0,25,25,True
+2026-06-15,listings,số listing thiếu price (mốc dùng giá),20,20,True
+2026-06-15,listings,"mỗi vùng có 120-130 listing (số vùng sai: 0, tổng vùng: 8)",0,0,True
+2026-06-15,calendar,số dòng (calendar_rows_per_snapshot),365000,365000,True
+2026-06-15,reviews,số dòng (reviews_per_snapshot),5000,5000,True
+tất cả,listings,cùng tập ID ở mọi mốc,True,True,True
+tất cả,reviews,cùng tập ID ở mọi mốc,True,True,True
