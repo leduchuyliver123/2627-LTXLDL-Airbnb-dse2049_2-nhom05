@@ -15,7 +15,7 @@ Ngưỡng/quy tắc lấy từ phần `qa:` trong configs/toronto.yaml.
 """
 import html
 from pathlib import Path
-
+from src.download import load_assignment
 import pandas as pd
 
 # Giá trị mặc định (dùng khi toronto.yaml thiếu mục nào đó)
@@ -24,8 +24,8 @@ DEFAULTS = {
     "price_max_clip": 5000,
     "outlier_action": "flag",            # flag | clip | null
     "minimum_nights_flag_value": 365,
-    "min_nights_cap": 365,
-    "duplicate_action": "drop",          # drop | flag
+    "min_nights_cap": None,
+    "duplicate_action": "flag",          # drop | flag
     "dedupe_keys": {
         "listings": ["snapshot_date", "id"],
         "calendar": ["snapshot_date", "listing_id", "date"],
@@ -57,16 +57,52 @@ CONTROL_CHARS = r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u200b-\u200d\u2060\ufeff]"
 # Hàm phụ
 # ------------------------------------------------------------------
 def to_number(series):
-    """'$1,234.00' -> 1234.0. Ô rỗng hoặc sai -> NaN. Luôn trả float64."""
-    digits = series.str.replace(r"[^0-9.\-]", "", regex=True)
-    return pd.to_numeric(digits, errors="coerce").astype("float64")
+    """Chuyển cột số thông thường; giá trị sai hoặc vô cực thành NaN."""
+    text = series.astype("string").str.strip()
+    values = pd.to_numeric( text, errors="coerce",).astype("float64")
+    return values.replace([float("inf"), -float("inf")], float("nan"))
 
+
+def to_price(series):
+    """
+    Chuyển giá dạng '$1,234.00' hoặc '1234.00' thành số.
+
+    Giá không đúng định dạng cho phép sẽ trở thành NaN.
+    """
+    text = series.astype("string").str.strip()
+    valid = text.str.fullmatch(r"\$?[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?", na=False, )
+    cleaned = (text.where(valid).str.replace("$", "", regex=False).str.replace(",", "", regex=False))
+    return to_number(cleaned)
 
 def to_date(series):
     """Chuỗi 'YYYY-MM-DD' -> ngày. Sai định dạng -> NaT."""
-    return pd.to_datetime(series, format="%Y-%m-%d", errors="coerce")
+    text = series.astype("string").str.strip()
+    return pd.to_datetime( text, format="%Y-%m-%d", errors="coerce",)
 
+def check_calendar_nights(df):
+    """Kiểm tra số đêm tối thiểu, tối đa và quan hệ giữa hai cột."""
+    for col in ("minimum_nights", "maximum_nights"):
+        if col not in df.columns:
+            raise ValueError(f"Calendar thiếu cột {col}.")
+        text = (df[col].astype("string").fillna("").str.strip())
+        number = to_number(text)
+        label = "min" if col == "minimum_nights" else "max"
 
+        missing = text.eq("")
+        parse_error = text.ne("") & number.isna()
+
+        # Số đêm cần là số nguyên dương.
+        invalid = (number.notna() & ((number < 1) | (number % 1 != 0)))
+
+        df[f"{col}_num"] = number
+        df[f"qa_calendar_{label}_missing"] = missing
+        df[f"qa_calendar_{label}_parse_error"] = parse_error
+        df[f"qa_calendar_{label}_invalid"] = invalid
+
+    min_ok = ~( df["qa_calendar_min_missing"]| df["qa_calendar_min_parse_error"]| df["qa_calendar_min_invalid"] )
+    max_ok = ~(df["qa_calendar_max_missing"]| df["qa_calendar_max_parse_error"] | df["qa_calendar_max_invalid"])
+    df["qa_calendar_min_gt_max"] = ( min_ok & max_ok & ( df["minimum_nights_num"]> df["maximum_nights_num"]))
+    return df
 def clean_text(series):
     """Sửa lỗi văn bản: ký tự lạ, thẻ HTML, &amp;, xuống dòng, khoảng trắng thừa."""
     s = series.str.replace(CONTROL_CHARS, "", regex=True)
@@ -89,11 +125,14 @@ def price_snapshot(config):
 def use_price(qa, snapshot, config):
     return (not qa["price_only_price_snapshot"]) or snapshot == price_snapshot(config)
 
-
 def flag_empty(df, columns):
-    """qa_empty_<cột> = True nếu ô rỗng (hoặc thiếu hẳn cột đó)."""
+    """Gắn cờ ô thiếu, rỗng hoặc chỉ gồm khoảng trắng."""
     for col in columns:
-        df[f"qa_empty_{col}"] = (df[col] == "") if col in df.columns else True
+        if col not in df.columns:
+            df[f"qa_empty_{col}"] = True
+        else:
+            text = ( df[col].astype("string").fillna("").str.strip())
+            df[f"qa_empty_{col}"] = text.eq("")
 
 
 def flag_ranges(df, ranges):
@@ -102,7 +141,7 @@ def flag_ranges(df, ranges):
         if col not in df.columns:
             continue
         value = to_number(df[col])
-        has_value = df[col] != ""
+        has_value = (df[col].astype("string").fillna("").str.strip().ne(""))
         df[f"qa_range_{col}"] = has_value & (value.isna() | (value < low) | (value > high))
 
 
@@ -124,41 +163,66 @@ def load_areas(config):
 # ------------------------------------------------------------------
 def qa_listings(df, qa, snapshot, config, areas):
     # --- Sửa văn bản ở MỌI cột (name, description... hay có xuống dòng và <br/>) ---
-    had_newline = pd.Series(False, index=df.index)
-    had_html = pd.Series(False, index=df.index)
-    for col in df.columns:
-        had_newline |= df[col].str.contains(r"[\r\n]", regex=True)
-        had_html |= df[col].str.contains(r"</?[a-zA-Z][^>]*>", regex=True)
-        df[col] = clean_text(df[col])
-    df["fix_newline_in_text"] = had_newline
-    df["fix_html_in_text"] = had_html
 
     # Giá chỉ kiểm tra ở mốc cuối; các mốc trước giá thiếu là bình thường nên không tính là lỗi
     with_price = use_price(qa, snapshot, config)
     required = [c for c in qa["required_columns"]["listings"] if with_price or c != "price"]
     flag_empty(df, required)
 
+
     # --- Giá ---
     if with_price:
-        price = to_number(df["price"]) if "price" in df.columns else pd.Series(float("nan"), index=df.index)
-        df["price_num"] = price                                      # giá dạng số (gốc)
-        df["qa_price_invalid"] = price.isna() | (price <= 0)         # rỗng / <= 0
-        df["qa_price_too_low"] = (price > 0) & (price < qa["price_min"])
-        df["qa_price_too_high"] = price > qa["price_max_clip"]
+        if "price" not in df.columns:
+            raise ValueError(f"{snapshot}: listings thiếu cột price.")
 
-        clean = price.mask(df["qa_price_invalid"])                   # giá <= 0 coi như không có giá
-        if qa["outlier_action"] == "clip":
-            clean = clean.clip(lower=qa["price_min"], upper=qa["price_max_clip"])
-        elif qa["outlier_action"] == "null":
-            clean = clean.mask(df["qa_price_too_low"] | df["qa_price_too_high"])
-        df["price_clean"] = clean        # dùng cột này để phân tích giá ("flag": giữ nguyên ngoại lai)
+        price_text = ( df["price"].astype("string") .fillna("") .str.strip())
+
+        price = to_price(price_text)
+        # Giữ nguyên price, tạo thêm cột số.
+        df["price_num"] = price
+        # Tách rõ từng trường hợp.
+        df["qa_price_missing"] = price_text.eq("")
+        df["qa_price_parse_error"] = ( price_text.ne("")  & price.isna())
+
+        df["qa_price_non_positive"] = ( price.notna() & price.le(0) )
+
+        df["qa_price_too_low"] = ( price.notna() & price.gt(0) & price.lt(qa["price_min"]))
+
+        df["qa_price_too_high"] = (price.notna() & price.gt(qa["price_max_clip"]) )
+
+        # Giữ cờ tổng này để tương thích với code/báo cáo cũ.
+        df["qa_price_invalid"] = ( df["qa_price_missing"] | df["qa_price_parse_error"] | df["qa_price_non_positive"])
+
+        clean = price.mask(df["qa_price_non_positive"])
+        action = qa["outlier_action"]
+
+        if action == "clip":
+            clean = clean.clip(lower=qa["price_min"], upper=qa["price_max_clip"],)
+
+        elif action is None or action == "null":
+            clean = clean.mask(df["qa_price_too_low"]| df["qa_price_too_high"] )
+
+        elif action != "flag":
+            raise ValueError(f"outlier_action không hợp lệ: {action}")
+
+        df["price_clean"] = clean
 
     # --- Số đêm tối thiểu ---
-    nights = pd.to_numeric(df["minimum_nights"], errors="coerce").astype("float64") \
-        if "minimum_nights" in df.columns else pd.Series(float("nan"), index=df.index)
-    df["qa_min_nights_invalid"] = nights.isna() | (nights < 1)
-    df["qa_min_nights_too_high"] = nights > qa["minimum_nights_flag_value"]
+    if "minimum_nights" not in df.columns:
+        raise ValueError("Listings thiếu cột minimum_nights.")
+
+    text = df["minimum_nights"].astype("string").fillna("").str.strip()
+    nights = to_number(text)
+
+    df["qa_min_nights_missing"] = text.eq("")
+    df["qa_min_nights_parse_error"] = text.ne("") & nights.isna()
+    df["qa_min_nights_bad_domain"] = nights.notna() & ((nights < 1) | (nights % 1 != 0))
+
+    df["qa_min_nights_invalid"] = df["qa_min_nights_missing"] | df["qa_min_nights_parse_error"] | df["qa_min_nights_bad_domain"]
+    df["qa_min_nights_too_high"] = nights.notna() & ~df["qa_min_nights_invalid"] & nights.gt(qa["minimum_nights_flag_value"])
+
     df["minimum_nights_clean"] = nights.mask(df["qa_min_nights_invalid"])
+
     if qa["min_nights_cap"] is not None:
         df["minimum_nights_clean"] = df["minimum_nights_clean"].clip(upper=qa["min_nights_cap"])
 
@@ -168,10 +232,29 @@ def qa_listings(df, qa, snapshot, config, areas):
     df["qa_bad_latitude"] = lat.isna() | (lat.abs() > 90)
     df["qa_bad_longitude"] = lon.isna() | (lon.abs() > 180)
     if qa["check_area_box"] and areas is not None:
-        box = df["analysis_area"].str.upper()
-        inside = ((lon >= box.map(areas["lon_min"])) & (lon <= box.map(areas["lon_max"])) &
-                  (lat >= box.map(areas["lat_min"])) & (lat <= box.map(areas["lat_max"])))
-        df["qa_outside_area"] = ~inside                          # NaN (thiếu tọa độ/vùng) cũng là True
+        box = (df["analysis_area"] .astype("string").fillna("").str.strip().str.upper())
+
+        lon_min = box.map(areas["lon_min"])
+        lon_max = box.map(areas["lon_max"])
+        lat_min = box.map(areas["lat_min"])
+        lat_max = box.map(areas["lat_max"])
+
+        df["qa_area_unknown"] = ( box.ne("") & ~box.isin(areas.index))
+
+        enough_data = (
+            lat.notna()
+            & lon.notna()
+            & lat.between(-90, 90)
+            & lon.between(-180, 180)
+            & lon_min.notna()
+            & lon_max.notna()
+            & lat_min.notna()
+            & lat_max.notna())
+
+        inside = (lon.ge(lon_min) & lon.le(lon_max)  & lat.ge(lat_min) & lat.le(lat_max))
+
+        df["qa_area_check_unavailable"] = ~enough_data
+        df["qa_outside_area"] = (enough_data & ~inside.fillna(False))
 
     flag_ranges(df, qa["numeric_ranges"])
     return df
@@ -188,42 +271,61 @@ def qa_calendar(df, qa, snapshot, config, areas):
     end = pd.Timestamp(snapshot) + pd.Timedelta(days=qa["calendar_expected_days"] + 1)
     df["qa_date_out_of_window"] = date.notna() & ((date < start) | (date > end))
 
-    df["qa_bad_available"] = ~df["available"].str.lower().isin(["t", "f"])
+    available = ( df["available"].astype("string").fillna("").str.strip().str.lower())
 
+    df["qa_bad_available"] = ~available.isin(["t", "f"])
     # Mỗi listing phải có đủ số ngày (365) -> listing thiếu/thừa ngày: mọi dòng của nó = True
-    days = df.groupby("listing_id")["date"].transform("nunique")
+    days = date.groupby(df["listing_id"]).transform("nunique")
     expected = qa["calendar_expected_days"] or days.mode().iloc[0]
     df["qa_listing_days_odd"] = days != expected
 
-    for col in ("price", "adjusted_price"):          # chỉ mốc dùng giá, và snapshot nào còn cột giá
+    for col in ("price", "adjusted_price"):
         if col in df.columns and use_price(qa, snapshot, config):
-            value = to_number(df[col])
+            text = (df[col].astype("string").fillna("").str.strip())
+            value = to_price(text)
+
             df[f"{col}_num"] = value
-            df[f"qa_{col}_out_of_range"] = df[col].ne("") & ((value <= 0) | (value > qa["price_max_clip"]))
+            df[f"qa_{col}_missing"] = text.eq("")
+            df[f"qa_{col}_parse_error"] = (text.ne("")& value.isna())
+
+            df[f"qa_{col}_out_of_range"] = (value.notna()& (value.le(0) | value.gt(qa["price_max_clip"])))
+    df = check_calendar_nights(df)
     return df
 
 
 def qa_reviews(df, qa, snapshot, config, areas):
-    # --- Sửa comment: ghi lại lỗi gốc rồi làm sạch NGAY TRONG cột comments ---
-    df["fix_comment_newline"] = df["comments"].str.contains(r"[\r\n]", regex=True)
-    df["fix_comment_html"] = df["comments"].str.contains(r"</?[a-zA-Z][^>]*>|&(?:#\d+|[a-zA-Z]+);", regex=True)
-    df["comments"] = clean_text(df["comments"])
-    length = df["comments"].str.len().astype("float64")
-    df["comment_chars"] = length
+    """Kiểm tra reviews, giữ comments gốc và tạo comments_clean."""
+    original = df["comments"].astype("string").fillna("")
 
+    # Đánh dấu đặc điểm của comment gốc trước khi làm sạch.
+    df["fix_comment_newline"] = original.str.contains( r"[\r\n]", regex=True,na=False,)
+
+    df["fix_comment_html"] = original.str.contains(r"</?[a-zA-Z][^>]*>|&(?:#\d+|[a-zA-Z]+);", regex=True, na=False,)
+
+    # Giữ comments; tạo cột mới cho LLM/baseline sử dụng.
+    df["comments_clean"] = clean_text(original)
+    comment = df["comments_clean"]
+    length = comment.str.len().astype("float64")
+
+    df["comment_chars"] = length
     flag_empty(df, qa["required_columns"]["reviews"])
 
     date = to_date(df["date"])
+
     df["qa_bad_date"] = date.isna()
-    df["qa_review_after_snapshot"] = date > pd.Timestamp(snapshot)               # review "từ tương lai"
+    df["qa_review_after_snapshot"] = date > pd.Timestamp(snapshot)
     df["qa_review_too_old"] = date < pd.Timestamp(qa["review_min_date"])
 
-    comment = df["comments"]
-    df["qa_comment_empty"] = comment == ""
-    df["qa_comment_short"] = (length > 0) & (length < qa["min_comment_chars"])
-    df["qa_comment_no_letters"] = (comment != "") & ~comment.str.contains(r"[^\W\d_]", regex=True)
-    pattern = "|".join(qa["auto_comment_patterns"])                               # review tự động của Airbnb
-    df["qa_comment_automated"] = comment.str.contains(pattern, regex=True, case=False) if pattern else False
+    df["qa_comment_empty"] = comment.eq("")
+    df["qa_comment_short"] = ( length.gt(0) & length.lt(qa["min_comment_chars"]))
+    df["qa_comment_no_letters"] = ( comment.ne("") & ~comment.str.contains(r"[^\W\d_]", regex=True,na=False,))
+
+    automated = pd.Series(False, index=df.index)
+
+    for pattern in qa["auto_comment_patterns"]:
+        automated |= comment.str.contains(pattern, regex=False,case=False, na=False,)
+    df["qa_comment_automated"] = automated
+
     return df
 
 
@@ -245,22 +347,73 @@ def snapshot_checks(df, table, snapshot, qa, config):
 
     if table == "listings":
         for room, n in (exp.get("room_type_counts", {}).items() if "room_type" in df.columns else []):
-            check(f"room_type = {room}", n, int((df["room_type"] == room).sum()))
+            check(f"room_type = {room}", n, int((df["room_type"].astype("string").str.strip() == room).sum()))
         zero = exp.get("zero_review_listings", {})
         if snapshot in zero and "number_of_reviews" in df.columns:
             reviews = pd.to_numeric(df["number_of_reviews"], errors="coerce")
             check("số listing có number_of_reviews = 0", zero[snapshot], int((reviews == 0).sum()))
         if "missing_price_at_price_snapshot" in exp and snapshot == price_snapshot(config):
             check("số listing thiếu price (mốc dùng giá)", exp["missing_price_at_price_snapshot"],
-                  int((df["price"] == "").sum()) if "price" in df.columns else -1)
+                int(df["price"].astype("string").fillna("").str.strip().eq("").sum()) if "price" in df.columns else -1)
         if "listings_per_area" in exp:
             low, high = exp["listings_per_area"]
-            per_area = df["analysis_area"].value_counts()
-            bad = per_area[(per_area < low) | (per_area > high)]
-            check(f"mỗi vùng có {low}-{high} listing (số vùng sai: {len(bad)}, tổng vùng: {len(per_area)})",
-                  0, len(bad))
-    return rows
+            expected_areas = {str(area).strip().upper() for area in config["assignment"]["area_ids"]}
+            area = (df["analysis_area"].astype("string").fillna("").str.strip().str.upper())
+            observed_areas = set(area) - {""}
+            missing_areas = expected_areas - observed_areas
+            unexpected_areas = observed_areas - expected_areas
+            per_area = area.value_counts().reindex(sorted(expected_areas), fill_value=0,)
 
+            bad_counts = per_area[ (per_area < low) | (per_area > high)]
+            check("số mã vùng bị thiếu", 0, len(missing_areas))
+            check("số mã vùng không được phân công", 0, len(unexpected_areas))
+            check("số vùng có số listing ngoài khoảng", 0, len(bad_counts))
+    return rows
+def check_links(df, table, listing_ids, assigned):
+    """Gắn cờ listing không khớp và review sai phân công."""
+    listing_id = df["listing_id"].astype("string").fillna("").str.strip()
+    df["qa_listing_not_in_snapshot"] = listing_id.ne("") & ~listing_id.isin(listing_ids)
+
+    if table == "reviews":
+        required = {"id", "llm_sample", "manual_sample"}
+
+        if not required <= set(df.columns):
+            raise ValueError(f"Reviews thiếu cột: {sorted(required - set(df.columns))}")
+
+        review_id = df["id"].astype("string").fillna("").str.strip()
+        review_map = assigned["review_assignment"].set_index("review_id")["listing_id"]
+        expected_listing = review_id.map(review_map)
+
+        df["qa_review_not_assigned"] = review_id.ne("") & ~review_id.isin(assigned["review_ids"])
+        df["qa_review_listing_mismatch"] = expected_listing.notna() & listing_id.ne(expected_listing)
+
+        for column, key in (("llm_sample", "llm_ids"), ("manual_sample", "manual_ids")):
+            marker = df[column].astype("string").fillna("").str.strip().str.lower()
+
+            df[f"qa_{column}_invalid"] = ~marker.isin(["", "x"])
+            df[f"qa_{column}_mismatch"] = review_id.ne("") & marker.isin(["", "x"]) & marker.eq("x").ne(review_id.isin(assigned[key]))
+
+    return df
+
+
+def sample_checks(df, snapshot, assigned):
+    """Đối chiếu cả ID vắng mặt và ID được đánh dấu sai."""
+    rows = []
+    ids = df["id"].astype("string").fillna("").str.strip()
+    present_ids = set(ids) - {""}
+
+    for column, key in (("llm_sample", "llm_ids"), ("manual_sample", "manual_ids")):
+        marker = df[column].astype("string").fillna("").str.strip().str.lower()
+        marked_ids = set(ids[marker.eq("x")]) - {""}
+        expected_ids = assigned[key]
+
+        missing = len(expected_ids - present_ids)
+        mismatch = len(expected_ids ^ marked_ids)
+
+        for name, count in (("missing_ids", missing), ("marker_mismatch_ids", mismatch)):
+            rows.append({"snapshot": snapshot, "table": "reviews", "check": f"{column}_{name}", "expected": "0", "actual": str(count), "passed": count == 0})
+
+    return rows
 
 QA_FUNCS = {"listings": qa_listings, "calendar": qa_calendar, "reviews": qa_reviews}
 
@@ -269,10 +422,34 @@ QA_FUNCS = {"listings": qa_listings, "calendar": qa_calendar, "reviews": qa_revi
 # ------------------------------------------------------------------
 def run_qa(config, filtered):
     qa = {**DEFAULTS, **config.get("qa", {})}
+    assigned = load_assignment(config)
     areas = load_areas(config) if qa["check_area_box"] else None
+
+    if qa["check_area_box"] and areas is None:
+        raise FileNotFoundError("Đã bật kiểm tra vùng nhưng không đọc được analysis_areas.csv.")
+
+    if areas is not None:
+        if not areas.index.is_unique:
+            raise ValueError("analysis_areas.csv có mã vùng bị trùng.")
+
+        bounds = ["lon_min", "lon_max", "lat_min", "lat_max"]
+
+        if areas[bounds].isna().any().any():
+            raise ValueError("analysis_areas.csv có tọa độ vùng không hợp lệ.")
+
+        if ( areas["lon_min"].ge(areas["lon_max"]) | areas["lat_min"].ge(areas["lat_max"])).any():
+            raise ValueError("Giới hạn tối thiểu của vùng phải nhỏ hơn tối đa.")
+
+        valid_lon = ( areas["lon_min"].between(-180, 180)& areas["lon_max"].between(-180, 180))
+
+        valid_lat = ( areas["lat_min"].between(-90, 90) & areas["lat_max"].between(-90, 90))
+
+        if not (valid_lon & valid_lat).all():
+            raise ValueError("Tọa độ giới hạn vùng nằm ngoài miền hợp lệ.")
 
     summary = []       # bảng tổng hợp -> reports/qa_report.csv
     checks = []        # tự kiểm tra theo đề -> reports/qa_checks.csv
+    skipped = []
     id_sets = {}       # {bảng: {snapshot: tập ID}} để so ID giữa các mốc
     qa_paths = {}      # {snapshot: {bảng: đường dẫn file đã QA}} -> trả cho các bước sau
 
@@ -281,32 +458,82 @@ def run_qa(config, filtered):
             "snapshot": snapshot, "table": table, "rule": rule,
             "true_rows": int(n_true), "total_rows": int(total),
             "percent": round(100 * n_true / total, 2) if total else 0,
-            "has_issue": bool(n_true > 0),
-        })
+            "has_issue": bool(n_true > 0),})
 
-    for item in filtered:
-        snapshot, table = item["snapshot"], item["table"]
+    if not isinstance(filtered, dict) or not filtered:
+        raise ValueError("filtered phải là dict đường dẫn theo snapshot.")
+
+    records = []
+    required_tables = {"listings", "calendar", "reviews"}
+
+    for snapshot, tables in filtered.items():
+        if not isinstance(tables, dict):
+            raise ValueError(f"{snapshot}: danh sách bảng phải là dict.")
+
+        missing_tables = required_tables - set(tables)
+        extra_tables = set(tables) - required_tables
+
+        if missing_tables or extra_tables:
+            raise ValueError(
+                f"{snapshot}: thiếu bảng {sorted(missing_tables)}, "
+                f"bảng không hợp lệ {sorted(extra_tables)}")
+
+        for table in ("listings", "calendar", "reviews"):
+            path = Path(tables[table])
+
+            if not path.is_file():
+                raise FileNotFoundError(f"Không thấy file đã lọc: {path}")
+
+            records.append((str(snapshot), table, path))
+
+    for snapshot, table, path in records:
         print(f"QA {snapshot} {table}...", flush=True)
-
-        # 1. Đọc file đã lọc (đường dẫn dựng từ config nên chạy được trên mọi máy)
-        path = Path(config["paths"]["raw"]) / snapshot / f"{table}_filtered.csv.gz"
         if not path.is_file():
             raise FileNotFoundError(f"Không thấy file đã lọc: {path}")
         df = pd.read_csv(path, dtype="string", keep_default_na=False, encoding="utf-8-sig", compression="gzip")
-        df = df.apply(lambda col: col.str.strip())
         total_in = len(df)
 
-        # 2. Trùng khóa
-        keys = [k for k in qa["dedupe_keys"][table] if k in df.columns]
-        duplicated = df.duplicated(subset=keys, keep="first")      # dòng lặp lại (dòng đầu không bị tính)
-        if qa["duplicate_action"] == "drop":
-            add_summary(snapshot, table, "duplicate_key_dropped", duplicated.sum(), total_in)
-            df = df[~duplicated].copy()
-        else:
-            df["qa_duplicate_key"] = duplicated
+        # 2. Kiểm tra cột khóa
+        keys = qa["dedupe_keys"][table]
+
+        missing_columns = set(keys) - set(df.columns)
+
+        if missing_columns:
+            raise ValueError(f"{snapshot} {table}: thiếu cột khóa "
+                f"{sorted(missing_columns)}")
+
+        if qa["duplicate_action"] != "flag":
+            raise ValueError("Phiên bản này chỉ hỗ trợ duplicate_action: flag.")
+
+        for key in keys:
+            df[key] = df[key].str.strip()
+
+        df["qa_key_missing"] = ( df[keys].isna().any(axis=1)| df[keys].eq("").any(axis=1))
+
+        df["qa_duplicate_key"] = False
+
+        valid_keys = ~df["qa_key_missing"]
+
+        df.loc[valid_keys, "qa_duplicate_key"] = ( df.loc[valid_keys].duplicated(subset=keys, keep=False))
+
+        df["qa_snapshot_mismatch"] = ( df["snapshot_date"].ne(snapshot) )
 
         # 3. Sửa lỗi + thêm cột qa_/fix_ riêng của từng bảng
         df = QA_FUNCS[table](df, qa, snapshot, config, areas)
+
+        if table in ("calendar", "reviews"):
+            df = check_links(df, table, id_sets["listings"][snapshot], assigned)
+
+            if table == "reviews":
+                checks.extend(sample_checks(df, snapshot, assigned))
+
+        if table == "listings":
+            if not use_price(qa, snapshot, config):
+                skipped.append({"snapshot": snapshot, "table": table, "rule": "price", "reason": "không phải snapshot giá"})
+
+            for col in qa["numeric_ranges"]:
+                if col not in df.columns:
+                    skipped.append({"snapshot": snapshot, "table": table, "rule": f"qa_range_{col}", "reason": "thiếu cột"})
 
         # 4. Ép các cột cờ về True/False thật, rồi tính cột tổng
         qa_cols = [c for c in df.columns if c.startswith("qa_")]
@@ -351,4 +578,5 @@ def run_qa(config, filtered):
     report_path.parent.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(summary).to_csv(report_path, index=False, encoding="utf-8-sig")
     print(f"Đã ghi báo cáo: {report_path}", flush=True)
+    pd.DataFrame(skipped, columns=["snapshot", "table", "rule", "reason"]).to_csv(report_dir / "qa_skipped.csv", index=False, encoding="utf-8-sig")
     return qa_paths

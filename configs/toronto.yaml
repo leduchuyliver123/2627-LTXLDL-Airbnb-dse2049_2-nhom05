@@ -9,21 +9,21 @@ snapshots:
   - "2026-06-15"
 
 qa:
-  # --- Giá (CAD / đêm) ---
+  # Giá CAD/đêm: chỉ dùng snapshot giá được chỉ định.
   price_min: 20
-  price_max_clip: 3000
-  # Đề: chỉ dùng giá ở mốc cuối (kpi.price_snapshot). Các mốc trước giá thiếu là bình thường -> không kiểm tra giá.
-  price_only_price_snapshot: true
-  # Gắn cờ ngoại lai trước; chỉ sửa dữ liệu khi có lý do.
-  #   flag: giữ nguyên giá, chỉ gắn cờ | clip: kéo về [price_min, price_max_clip] | null: để trống
+  price_max_clip: 1560
+  price_only_price_snapshot: false
   outlier_action: flag
 
-  # --- Số đêm tối thiểu ---
-  minimum_nights_flag_value: 365   # lớn hơn số này bị gắn cờ
-  min_nights_cap: 365              # cột minimum_nights_clean bị chặn trên ở mức này (null: không chặn)
+  # Áp dụng cho minimum_nights của LISTINGS trong code hiện tại.
+  minimum_nights_flag_value: 365
+  min_nights_cap: null       # cột minimum_nights_clean bị chặn trên ở mức này (null: không chặn)
 
-  # --- Dòng trùng ---
-  duplicate_action: drop           # drop: xóa dòng trùng (giữ dòng đầu) | flag: chỉ gắn cờ
+  # Giữ dòng trùng để kiểm tra.
+  duplicate_action: flag
+
+  # Số ngày kỳ vọng trong calendar của mỗi listing.
+  calendar_expected_days: 365
   # Khóa kiểm tra trùng của từng bảng.
   dedupe_keys:
     listings: [snapshot_date, id]
@@ -78,11 +78,7 @@ qa:
 
 kpi:
   area_col: neighbourhood_cleansed
-
-  # Tám vùng chữ nhật được phân công.
   analysis_area_col: analysis_area
-
-  # Chỉ dùng giá tại mốc này để phân tích.
   price_snapshot: "2026-06-15"
 
 llm:

@@ -56,3 +56,10 @@ desktop.ini
 
 reports/*.json
 !reports/.gitkeep
+notebooks/*.ipynb
+# Bỏ qua các file mẫu khác, nhưng giữ mẫu cần bàn giao và nhãn tay
+/data/samples/*
+!/data/samples/listings_sample.csv
+!/data/samples/calendar_sample.csv
+!/data/samples/reviews_sample.csv
+!/data/samples/manual_labels.csv
