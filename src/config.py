@@ -50,15 +50,9 @@ def load_config(config_path):
             raise ValueError(f"Missing config field: {field}")
 
     required_sections = {
-        "assignment": ("class_name", "group", "data_code"),
-        "inputs": ("assignment_excel", "listing_ids", "review_ids"),
-        "paths": (
-            "raw",
-            "processed",
-            "samples",
-            "reports",
-            "figures",
-        ),}
+        "assignment": ("class_name", "group", "data_code", "area_sheet", "area_city", "area_ids"),
+        "inputs": ("assignment_excel", "listing_ids", "review_ids", "analysis_areas"),
+        "paths": ("raw", "processed","samples", "reports", "figures",),}
 
     for section, fields in required_sections.items():
         if not isinstance(config[section], dict):

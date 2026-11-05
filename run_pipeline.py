@@ -24,10 +24,9 @@ def main():
             for path in config["paths"].values():
                 path.mkdir(parents=True, exist_ok=True)
 
-            records = [{"snapshot": snapshot, "table": table}
-                       for snapshot in config["snapshots"]
-                       for table in ("listings", "calendar", "reviews")]
-            qa_paths = run_qa(config, records)
+            filtered_paths = {snapshot: {table: config["paths"]["raw"] / snapshot / f"{table}_filtered.csv.gz" 
+                        for table in ("listings", "calendar", "reviews")}  for snapshot in config["snapshots"]}
+            qa_paths = run_qa(config, filtered_paths)
             print(f"QA xong: {sum(len(v) for v in qa_paths.values())} file")
             return 0
 
@@ -55,6 +54,8 @@ def main():
             return 1
 
         filtered_paths = filter_downloads(config, downloaded, assigned)
+        qa_paths = run_qa(config, filtered_paths)
+        print(f"QA snapshots: {len(qa_paths)}")
 
         if args.prepare_samples:
             samples = prepare_samples(config, filtered_paths)

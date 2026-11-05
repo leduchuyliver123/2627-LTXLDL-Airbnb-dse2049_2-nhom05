@@ -49,34 +49,20 @@ def prepare_samples(config, filtered_paths):
 
     sources = {table: Path(filtered_paths[snapshot][table]) for table in _TABLES}
 
-    listings = _read_table(
-        sources["listings"],
-        {"id", "snapshot_date", "analysis_area"},
-        snapshot
-    )
+    listings = _read_table(sources["listings"],{"id", "snapshot_date", "analysis_area"},snapshot)
 
-    reviews = _read_table(
-        sources["reviews"],
-        {"id", "listing_id", "date", "comments", "snapshot_date",
-        "analysis_area", "llm_sample", "manual_sample"},
-        snapshot
-    )
+    reviews = _read_table(sources["reviews"],{"id", "listing_id", "date", "comments", "snapshot_date","analysis_area", "llm_sample", "manual_sample"},snapshot)
 
     # Chọn review có listing xuất hiện trong cùng snapshot.
     available_listing_ids = set(listings["id"])
-    eligible = reviews.loc[
-        reviews["llm_sample"].eq("x")
-        & reviews["listing_id"].isin(available_listing_ids)
-    ]
+    eligible = reviews.loc[reviews["llm_sample"].eq("x") & reviews["listing_id"].isin(available_listing_ids)]
 
     candidate_ids = eligible["id"].drop_duplicates()
 
     if candidate_ids.empty:
         raise ValueError("No LLM sample reviews can be linked to listings in this snapshot.")
 
-    chosen_ids = set(
-        candidate_ids.sample(n=min(review_count, len(candidate_ids)), random_state=seed)
-    )
+    chosen_ids = set( candidate_ids.sample(n=min(review_count, len(candidate_ids)), random_state=seed) )
 
     # Giữ các dòng trùng của ID đã chọn để QA có thể kiểm tra.
     review_sample = reviews.loc[reviews["id"].isin(chosen_ids)].copy()
@@ -87,10 +73,7 @@ def prepare_samples(config, filtered_paths):
     calendar_source_rows = 0
     calendar_required = {"listing_id", "date", "snapshot_date", "analysis_area"}
 
-    with pd.read_csv(
-        sources["calendar"], dtype="string", keep_default_na=False,
-        encoding="utf-8-sig", chunksize=chunksize
-    ) as reader:
+    with pd.read_csv( sources["calendar"], dtype="string", keep_default_na=False, encoding="utf-8-sig", chunksize=chunksize) as reader:
         for chunk in reader:
             _check_table(chunk, calendar_required, snapshot, "calendar")
             calendar_source_rows += len(chunk)
@@ -108,16 +91,10 @@ def prepare_samples(config, filtered_paths):
         raise ValueError("Some sample listings have no calendar rows.")
 
     # Chọn các ngày phân biệt, nhưng giữ nguyên dòng trùng trong ngày được chọn.
-    distinct_days = (
-        calendar[["listing_id", "date"]]
-        .drop_duplicates()
-        .sort_values(["listing_id", "date"])
-    )
+    distinct_days = ( calendar[["listing_id", "date"]].drop_duplicates().sort_values(["listing_id", "date"]))
     chosen_days = distinct_days.groupby("listing_id", sort=False).head(calendar_days)
 
-    calendar_sample = calendar.merge(
-        chosen_days, on=["listing_id", "date"], how="inner", validate="many_to_one"
-    )
+    calendar_sample = calendar.merge( chosen_days, on=["listing_id", "date"], how="inner", validate="many_to_one")
 
     samples = {
         "listings": listing_sample,
@@ -137,10 +114,8 @@ def prepare_samples(config, filtered_paths):
         "source_rows": {
             "listings": len(listings),
             "calendar": calendar_source_rows,
-            "reviews": len(reviews),
-        },
-        "files": {},
-    }
+            "reviews": len(reviews),},
+            "files": {},}
 
     for table, frame in samples.items():
         destination = sample_dir / f"{table}_sample.csv"
@@ -149,14 +124,11 @@ def prepare_samples(config, filtered_paths):
         metadata["files"][table] = {
             "path": str(destination),
             "rows": len(frame),
-            "columns": list(frame.columns),
-        }
+            "columns": list(frame.columns),}
 
     manifest_path = sample_dir / "sample_manifest.json"
     metadata["manifest_path"] = str(manifest_path)
 
-    manifest_path.write_text(
-        json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
+    manifest_path.write_text( json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
 
     return metadata
