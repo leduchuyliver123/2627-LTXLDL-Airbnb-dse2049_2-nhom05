@@ -83,23 +83,25 @@ kpi:
 
 llm:
   provider: gemini
-  model: null                     # Người phụ trách LLM bổ sung.
-  api_key_env: GEMINI_API_KEY      # Tên biến môi trường, không phải khóa.
+  model: gemini-3.5-flash-lite
+  api_key_env: GEMINI_API_KEY
 
   sample_size: 1000
   manual_sample_size: 100
 
   aspects:
-    - vị trí
-    - sạch sẽ
-    - chủ nhà
-    - giá trị
-    - tiện nghi
-    - độ ồn
-    - an toàn
+    - location
+    - cleanliness
+    - host
+    - value
+    - amenities
+    - noise
+    - safety
 
   cache: data/processed/llm_cache.jsonl
 
+  delay_seconds: 3
+  max_new_calls: null
 seed: 42
 
 # Các mục bổ sung để tương thích với src/config.py đã hướng dẫn.
