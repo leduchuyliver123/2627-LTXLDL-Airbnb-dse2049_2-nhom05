@@ -6,6 +6,7 @@ from src.config import load_config
 from src.download import download_snapshots, filter_downloads
 from src.prepare import prepare_samples
 from src.qa import run_qa
+from src.llm import run_llm
 
 def main():
     parser = argparse.ArgumentParser(description="Airbnb data processing pipeline.")
@@ -56,6 +57,8 @@ def main():
         filtered_paths = filter_downloads(config, downloaded, assigned)
         qa_paths = run_qa(config, filtered_paths)
         print(f"QA snapshots: {len(qa_paths)}")
+        llm_path = run_llm(config, qa_paths)
+        print(f"LLM results: {llm_path}")
 
         if args.prepare_samples:
             samples = prepare_samples(config, filtered_paths)
