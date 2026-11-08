@@ -7,6 +7,7 @@ from src.download import download_snapshots, filter_downloads
 from src.prepare import prepare_samples
 from src.qa import run_qa
 from src.llm import run_llm
+from src.kpi import run_kpi
 
 def main():
     parser = argparse.ArgumentParser(description="Airbnb data processing pipeline.")
@@ -15,10 +16,21 @@ def main():
     parser.add_argument("--prepare-samples", action="store_true", help="Create development samples.")
     parser.add_argument("--assignment-only", action="store_true", help="Create assignment CSVs, then stop.")
     parser.add_argument("--qa-only", action="store_true", help="Chỉ chạy QA trên các file *_filtered đã có.")
+    parser.add_argument("--kpi-only", action="store_true", help="Chỉ tính KPI từ data/processed đã có (không tải, không QA, không gọi LLM).")
     args = parser.parse_args()
 
     try:
         config = load_config(args.config)
+
+        # Chạy riêng KPI
+        if args.kpi_only:
+            processed = config["paths"]["processed"]
+            qa_paths = {snapshot: {table: processed / snapshot / f"{table}_qa.csv.gz"
+                                   for table in ("listings", "calendar", "reviews")}
+                        for snapshot in config["snapshots"]}
+            kpi_paths = run_kpi(config, qa_paths, processed / "llm_results.csv")
+            print(f"KPI xong: {len(kpi_paths)} file")
+            return 0
 
         # Chạy riêng QA: không cần phan_cong.xlsx, không tải, không lọc lại.
         if args.qa_only:
@@ -59,6 +71,9 @@ def main():
         print(f"QA snapshots: {len(qa_paths)}")
         llm_path = run_llm(config, qa_paths)
         print(f"LLM results: {llm_path}")
+
+        kpi_paths = run_kpi(config, qa_paths, llm_path, filtered_paths)
+        print(f"KPI files: {len(kpi_paths)}")
 
         if args.prepare_samples:
             samples = prepare_samples(config, filtered_paths)

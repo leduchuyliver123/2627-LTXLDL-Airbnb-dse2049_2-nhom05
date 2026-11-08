@@ -1,0 +1,124 @@
+﻿snapshot_date,neighbourhood_cleansed,n_listings,n_price_valid,median_price,currency
+2026-06-15,Agincourt North,1,1,33.19,CAD
+2026-06-15,Agincourt South-Malvern West,3,3,38.64,CAD
+2026-06-15,Alderwood,2,2,350.48,CAD
+2026-06-15,Annex,41,41,262.36,CAD
+2026-06-15,Banbury-Don Mills,3,3,202.0,CAD
+2026-06-15,Bathurst Manor,4,4,111.68,CAD
+2026-06-15,Bay Street Corridor,21,21,384.5,CAD
+2026-06-15,Bayview Village,7,7,571.0,CAD
+2026-06-15,Bayview Woods-Steeles,3,3,98.18,CAD
+2026-06-15,Bedford Park-Nortown,2,2,153.96,CAD
+2026-06-15,Beechborough-Greenbrook,3,3,100.74,CAD
+2026-06-15,Birchcliffe-Cliffside,9,9,111.04,CAD
+2026-06-15,Black Creek,1,1,213.54,CAD
+2026-06-15,Briar Hill-Belgravia,1,1,278.4,CAD
+2026-06-15,Bridle Path-Sunnybrook-York Mills,2,2,481.19,CAD
+2026-06-15,Brookhaven-Amesbury,4,4,96.72,CAD
+2026-06-15,Cabbagetown-South St.James Town,9,9,163.48,CAD
+2026-06-15,Caledonia-Fairbank,4,4,45.1,CAD
+2026-06-15,Casa Loma,2,2,164.93,CAD
+2026-06-15,Centennial Scarborough,4,4,182.38,CAD
+2026-06-15,Church-Yonge Corridor,22,22,239.94,CAD
+2026-06-15,Clairlea-Birchmount,6,5,109.29,CAD
+2026-06-15,Clanton Park,3,3,63.42,CAD
+2026-06-15,Cliffcrest,2,2,104.11,CAD
+2026-06-15,Corso Italia-Davenport,9,9,96.86,CAD
+2026-06-15,Danforth,2,2,77.1,CAD
+2026-06-15,Danforth East York,1,1,240.0,CAD
+2026-06-15,Don Valley Village,5,5,191.62,CAD
+2026-06-15,Dovercourt-Wallace Emerson-Junction,35,33,127.36,CAD
+2026-06-15,Downsview-Roding-CFB,5,5,228.0,CAD
+2026-06-15,Dufferin Grove,8,8,136.16,CAD
+2026-06-15,East End-Danforth,13,12,147.71,CAD
+2026-06-15,Eglinton East,1,1,314.0,CAD
+2026-06-15,Elms-Old Rexdale,1,1,268.0,CAD
+2026-06-15,Englemount-Lawrence,5,5,157.54,CAD
+2026-06-15,Eringate-Centennial-West Deane,2,2,58.34,CAD
+2026-06-15,Etobicoke West Mall,1,1,319.69,CAD
+2026-06-15,Flemingdon Park,3,3,128.3,CAD
+2026-06-15,Forest Hill South,2,2,252.08,CAD
+2026-06-15,Glenfield-Jane Heights,2,2,71.12,CAD
+2026-06-15,Greenwood-Coxwell,6,6,162.5,CAD
+2026-06-15,Guildwood,2,2,204.4,CAD
+2026-06-15,Henry Farm,2,2,171.06,CAD
+2026-06-15,High Park North,8,8,197.54,CAD
+2026-06-15,High Park-Swansea,11,11,144.01,CAD
+2026-06-15,Highland Creek,4,4,128.16,CAD
+2026-06-15,Hillcrest Village,2,2,266.86,CAD
+2026-06-15,Humbermede,1,1,169.89,CAD
+2026-06-15,Humewood-Cedarvale,4,4,95.37,CAD
+2026-06-15,Islington-City Centre West,16,16,179.38,CAD
+2026-06-15,Junction Area,11,11,180.39,CAD
+2026-06-15,Keelesdale-Eglinton West,3,3,194.0,CAD
+2026-06-15,Kennedy Park,1,1,102.75,CAD
+2026-06-15,Kensington-Chinatown,22,22,178.59,CAD
+2026-06-15,Kingsview Village-The Westway,7,6,112.1,CAD
+2026-06-15,Kingsway South,1,1,113.0,CAD
+2026-06-15,L'Amoreaux,4,4,106.96,CAD
+2026-06-15,Lambton Baby Point,3,3,228.24,CAD
+2026-06-15,Lansing-Westgate,6,6,246.32,CAD
+2026-06-15,Lawrence Park North,1,1,112.59,CAD
+2026-06-15,Lawrence Park South,9,9,157.04,CAD
+2026-06-15,Leaside-Bennington,5,5,135.47,CAD
+2026-06-15,Little Portugal,21,20,218.34,CAD
+2026-06-15,Long Branch,7,7,93.83,CAD
+2026-06-15,Markland Wood,1,1,175.5,CAD
+2026-06-15,Milliken,2,2,139.82,CAD
+2026-06-15,Mimico (includes Humber Bay Shores),8,8,214.93,CAD
+2026-06-15,Moss Park,28,26,271.25,CAD
+2026-06-15,Mount Dennis,2,1,101.54,CAD
+2026-06-15,Mount Olive-Silverstone-Jamestown,1,1,122.73,CAD
+2026-06-15,Mount Pleasant East,4,4,251.98,CAD
+2026-06-15,Mount Pleasant West,11,11,252.52,CAD
+2026-06-15,New Toronto,2,2,319.03,CAD
+2026-06-15,Newtonbrook East,7,7,187.73,CAD
+2026-06-15,Newtonbrook West,4,4,120.94,CAD
+2026-06-15,Niagara,39,38,316.24,CAD
+2026-06-15,North Riverdale,7,7,139.13,CAD
+2026-06-15,North St.James Town,5,5,165.93,CAD
+2026-06-15,O'Connor-Parkview,3,2,384.22,CAD
+2026-06-15,Oakridge,3,2,340.0,CAD
+2026-06-15,Oakwood Village,2,2,225.94,CAD
+2026-06-15,Old East York,7,7,369.78,CAD
+2026-06-15,Palmerston-Little Italy,20,19,181.45,CAD
+2026-06-15,Parkwoods-Donalda,7,7,110.64,CAD
+2026-06-15,Playter Estates-Danforth,2,2,2555.2,CAD
+2026-06-15,Pleasant View,2,2,201.76,CAD
+2026-06-15,Regent Park,2,2,1081.22,CAD
+2026-06-15,Rexdale-Kipling,4,4,132.74,CAD
+2026-06-15,Rockcliffe-Smythe,6,6,67.83,CAD
+2026-06-15,Roncesvalles,7,7,152.29,CAD
+2026-06-15,Rosedale-Moore Park,3,3,428.0,CAD
+2026-06-15,Runnymede-Bloor West Village,3,3,261.5,CAD
+2026-06-15,South Parkdale,9,9,96.1,CAD
+2026-06-15,South Riverdale,26,24,165.54,CAD
+2026-06-15,St.Andrew-Windfields,1,1,44.89,CAD
+2026-06-15,Steeles,4,4,129.3,CAD
+2026-06-15,Stonegate-Queensway,7,7,242.0,CAD
+2026-06-15,Tam O'Shanter-Sullivan,2,2,258.8,CAD
+2026-06-15,Taylor-Massey,2,2,386.63,CAD
+2026-06-15,The Beaches,20,20,195.31,CAD
+2026-06-15,Thistletown-Beaumond Heights,2,2,149.34,CAD
+2026-06-15,Thorncliffe Park,1,1,125.14,CAD
+2026-06-15,Trinity-Bellwoods,21,20,364.32,CAD
+2026-06-15,University,3,3,125.53,CAD
+2026-06-15,Victoria Village,1,1,124.0,CAD
+2026-06-15,Waterfront Communities-The Island,223,219,319.0,CAD
+2026-06-15,West Hill,1,1,41.8,CAD
+2026-06-15,West Humber-Clairville,5,5,217.13,CAD
+2026-06-15,Westminster-Branson,3,3,156.74,CAD
+2026-06-15,Weston,1,1,55.9,CAD
+2026-06-15,Weston-Pellam Park,5,5,114.0,CAD
+2026-06-15,Wexford/Maryvale,4,4,43.22,CAD
+2026-06-15,Willowdale East,20,20,168.64,CAD
+2026-06-15,Willowdale West,5,5,105.1,CAD
+2026-06-15,Willowridge-Martingrove-Richview,2,2,291.52,CAD
+2026-06-15,Woburn,2,2,116.14,CAD
+2026-06-15,Woodbine Corridor,5,5,234.0,CAD
+2026-06-15,Woodbine-Lumsden,3,3,565.64,CAD
+2026-06-15,Wychwood,7,7,182.52,CAD
+2026-06-15,Yonge-Eglinton,2,2,417.9,CAD
+2026-06-15,Yonge-St.Clair,2,2,219.83,CAD
+2026-06-15,York University Heights,4,4,73.47,CAD
+2026-06-15,Yorkdale-Glen Park,4,4,225.72,CAD

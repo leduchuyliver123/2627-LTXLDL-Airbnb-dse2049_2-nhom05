@@ -80,6 +80,9 @@ kpi:
   area_col: neighbourhood_cleansed
   analysis_area_col: analysis_area
   price_snapshot: "2026-06-15"
+  llm_snapshot: "2026-06-15"   # review lặp lại 4 mốc -> chỉ tính mốc này
+  window_days: 30              # cửa sổ calendar cho pct_available_30d
+  long_stay_nights: 28         # ngưỡng pct_min_nights_28plus
 
 llm:
   provider: gemini
