@@ -1,0 +1,17 @@
+﻿method,task,metric,value,n_reviews
+llm,sentiment,accuracy,0.98,100
+llm,sentiment,macro_f1,0.5964912280701754,100
+llm,aspects_positive,exact_match_accuracy,0.47,100
+llm,aspects_positive,micro_f1,0.8631178707224335,100
+llm,aspects_positive,macro_f1,0.7784539359161903,100
+llm,aspects_negative,exact_match_accuracy,0.96,100
+llm,aspects_negative,micro_f1,0.7857142857142857,100
+llm,aspects_negative,macro_f1,0.3611111111111111,100
+baseline,sentiment,accuracy,0.91,100
+baseline,sentiment,macro_f1,0.4855072463768116,100
+baseline,aspects_positive,exact_match_accuracy,0.33,100
+baseline,aspects_positive,micro_f1,0.72264631043257,100
+baseline,aspects_positive,macro_f1,0.6747637237016575,100
+baseline,aspects_negative,exact_match_accuracy,0.88,100
+baseline,aspects_negative,micro_f1,0.45454545454545453,100
+baseline,aspects_negative,macro_f1,0.16640502354788067,100
