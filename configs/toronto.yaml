@@ -105,8 +105,20 @@ llm:
 
   delay_seconds: 3
   max_new_calls: null
-seed: 42
 
+viz:
+  min_price_listings: 10
+  max_price_areas: 10
+
+  min_trend_listings: 10
+  max_trend_areas: 4
+
+  min_llm_reviews: 10
+  max_llm_areas: 8
+
+  draw_map: true
+  map_snapshot: "2026-06-15"
+seed: 42
 # Các mục bổ sung để tương thích với src/config.py đã hướng dẫn.
 assignment:
   class_name: UET.DSE2049 2

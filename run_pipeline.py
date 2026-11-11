@@ -8,6 +8,9 @@ from src.prepare import prepare_samples
 from src.qa import run_qa
 from src.llm import run_llm
 from src.kpi import run_kpi
+from src.viz import run_viz
+from src.baseline import run_baseline
+from src.evaluate import evaluate_results
 
 def main():
     parser = argparse.ArgumentParser(description="Airbnb data processing pipeline.")
@@ -17,6 +20,7 @@ def main():
     parser.add_argument("--assignment-only", action="store_true", help="Create assignment CSVs, then stop.")
     parser.add_argument("--qa-only", action="store_true", help="Chỉ chạy QA trên các file *_filtered đã có.")
     parser.add_argument("--kpi-only", action="store_true", help="Chỉ tính KPI từ data/processed đã có (không tải, không QA, không gọi LLM).")
+    parser.add_argument("--viz-only", action="store_true", help="Chỉ vẽ hình từ KPI và dữ liệu QA đã có.")
     args = parser.parse_args()
 
     try:
@@ -26,7 +30,7 @@ def main():
         if args.kpi_only:
             processed = config["paths"]["processed"]
             qa_paths = {snapshot: {table: processed / snapshot / f"{table}_qa.csv.gz"
-                                   for table in ("listings", "calendar", "reviews")}
+                                for table in ("listings", "calendar", "reviews")}
                         for snapshot in config["snapshots"]}
             kpi_paths = run_kpi(config, qa_paths, processed / "llm_results.csv")
             print(f"KPI xong: {len(kpi_paths)} file")
@@ -41,6 +45,25 @@ def main():
                         for table in ("listings", "calendar", "reviews")}  for snapshot in config["snapshots"]}
             qa_paths = run_qa(config, filtered_paths)
             print(f"QA xong: {sum(len(v) for v in qa_paths.values())} file")
+            return 0
+        # Chỉ vẽ từ các file đã có; không tải dữ liệu, chạy QA hay gọi LLM.
+        if args.viz_only:
+            processed = config["paths"]["processed"]
+
+            kpi_paths = {
+                "listings_calendar": processed / "kpi_listings_calendar.csv",
+                "price": processed / "kpi_price.csv",
+                "llm": processed / "kpi_llm.csv",
+            }
+
+            qa_paths = {
+                snapshot: {"listings": processed / snapshot / "listings_qa.csv.gz"}
+                for snapshot in config["snapshots"]
+            }
+
+            figure_paths = run_viz(config, kpi_paths, qa_paths)
+            print(f"VIZ xong: {len(figure_paths)} hình")
+
             return 0
 
         assigned = prepare_assignment(config)
@@ -71,9 +94,21 @@ def main():
         print(f"QA snapshots: {len(qa_paths)}")
         llm_path = run_llm(config, qa_paths)
         print(f"LLM results: {llm_path}")
+        snapshot = str(config["kpi"]["llm_snapshot"])
+        reviews_path = qa_paths[snapshot]["reviews"]
 
-        kpi_paths = run_kpi(config, qa_paths, llm_path, filtered_paths)
+        # Chạy baseline trên file reviews đã QA.
+        baseline_path = run_baseline(config, reviews_path, snapshot)
+        print(f"Baseline results: {baseline_path}")
+
+        # So sánh LLM và baseline với nhãn tay.
+        manual_labels_path = config["paths"]["samples"] / "manual_labels.csv"
+        evaluation_paths = evaluate_results( config,manual_labels_path,llm_path,baseline_path,snapshot,)
+        print(f"Evaluation results: {evaluation_paths}")
+        kpi_paths = run_kpi(config, qa_paths, llm_path)
         print(f"KPI files: {len(kpi_paths)}")
+        figure_paths = run_viz(config, kpi_paths, qa_paths)
+        print(f"Figure files: {len(figure_paths)}")
 
         if args.prepare_samples:
             samples = prepare_samples(config, filtered_paths)

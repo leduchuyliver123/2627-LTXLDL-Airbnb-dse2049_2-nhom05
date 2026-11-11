@@ -160,7 +160,7 @@ def kpi_llm(config, qa_paths, llm_path):
     return _round(out, ["pct_negative", "pct_negative_cleanliness"])
 
 
-def run_kpi(config, qa_paths, llm_path, filtered_paths=None):
+def run_kpi(config, qa_paths, llm_path):
     
     # filtered_paths để cho khớp lời gọi trong README, hiện không dùng
     out_dir = Path(config["paths"]["processed"])
