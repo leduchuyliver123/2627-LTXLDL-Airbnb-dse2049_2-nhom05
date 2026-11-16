@@ -1,303 +1,903 @@
-﻿snapshot,table,rule,true_rows,total_rows,percent,has_issue
-2025-09-11,listings,qa_key_missing,0,1000,0.0,False
-2025-09-11,listings,qa_duplicate_key,0,1000,0.0,False
-2025-09-11,listings,qa_snapshot_mismatch,0,1000,0.0,False
-2025-09-11,listings,qa_empty_id,0,1000,0.0,False
-2025-09-11,listings,qa_empty_price,67,1000,6.7,True
-2025-09-11,listings,qa_empty_neighbourhood_cleansed,0,1000,0.0,False
-2025-09-11,listings,qa_empty_analysis_area,0,1000,0.0,False
-2025-09-11,listings,qa_empty_latitude,0,1000,0.0,False
-2025-09-11,listings,qa_empty_longitude,0,1000,0.0,False
-2025-09-11,listings,qa_price_missing,67,1000,6.7,True
-2025-09-11,listings,qa_price_parse_error,0,1000,0.0,False
-2025-09-11,listings,qa_price_non_positive,0,1000,0.0,False
-2025-09-11,listings,qa_price_too_low,1,1000,0.1,True
-2025-09-11,listings,qa_price_too_high,3,1000,0.3,True
-2025-09-11,listings,qa_price_invalid,67,1000,6.7,True
-2025-09-11,listings,qa_min_nights_missing,0,1000,0.0,False
-2025-09-11,listings,qa_min_nights_parse_error,0,1000,0.0,False
-2025-09-11,listings,qa_min_nights_bad_domain,0,1000,0.0,False
-2025-09-11,listings,qa_min_nights_invalid,0,1000,0.0,False
-2025-09-11,listings,qa_min_nights_too_high,0,1000,0.0,False
-2025-09-11,listings,qa_bad_latitude,0,1000,0.0,False
-2025-09-11,listings,qa_bad_longitude,0,1000,0.0,False
-2025-09-11,listings,qa_area_unknown,0,1000,0.0,False
-2025-09-11,listings,qa_area_check_unavailable,0,1000,0.0,False
-2025-09-11,listings,qa_outside_area,1,1000,0.1,True
-2025-09-11,listings,qa_range_accommodates,0,1000,0.0,False
-2025-09-11,listings,qa_range_bedrooms,0,1000,0.0,False
-2025-09-11,listings,qa_range_beds,0,1000,0.0,False
-2025-09-11,listings,qa_range_availability_365,0,1000,0.0,False
-2025-09-11,listings,qa_range_review_scores_rating,0,1000,0.0,False
-2025-09-11,listings,qa_any_issue,72,1000,7.2,True
-2025-09-11,calendar,qa_key_missing,0,365000,0.0,False
-2025-09-11,calendar,qa_duplicate_key,0,365000,0.0,False
-2025-09-11,calendar,qa_snapshot_mismatch,0,365000,0.0,False
-2025-09-11,calendar,qa_empty_listing_id,0,365000,0.0,False
-2025-09-11,calendar,qa_empty_date,0,365000,0.0,False
-2025-09-11,calendar,qa_empty_available,0,365000,0.0,False
-2025-09-11,calendar,qa_bad_date,0,365000,0.0,False
-2025-09-11,calendar,qa_date_out_of_window,0,365000,0.0,False
-2025-09-11,calendar,qa_bad_available,0,365000,0.0,False
-2025-09-11,calendar,qa_listing_days_odd,0,365000,0.0,False
-2025-09-11,calendar,qa_price_missing,365000,365000,100.0,True
-2025-09-11,calendar,qa_price_parse_error,0,365000,0.0,False
-2025-09-11,calendar,qa_price_out_of_range,0,365000,0.0,False
-2025-09-11,calendar,qa_adjusted_price_missing,365000,365000,100.0,True
-2025-09-11,calendar,qa_adjusted_price_parse_error,0,365000,0.0,False
-2025-09-11,calendar,qa_adjusted_price_out_of_range,0,365000,0.0,False
-2025-09-11,calendar,qa_calendar_min_missing,0,365000,0.0,False
-2025-09-11,calendar,qa_calendar_min_parse_error,0,365000,0.0,False
-2025-09-11,calendar,qa_calendar_min_invalid,0,365000,0.0,False
-2025-09-11,calendar,qa_calendar_max_missing,0,365000,0.0,False
-2025-09-11,calendar,qa_calendar_max_parse_error,0,365000,0.0,False
-2025-09-11,calendar,qa_calendar_max_invalid,0,365000,0.0,False
-2025-09-11,calendar,qa_calendar_min_gt_max,133,365000,0.04,True
-2025-09-11,calendar,qa_listing_not_in_snapshot,0,365000,0.0,False
-2025-09-11,calendar,qa_any_issue,365000,365000,100.0,True
-2025-09-11,reviews,qa_key_missing,0,5000,0.0,False
-2025-09-11,reviews,qa_duplicate_key,0,5000,0.0,False
-2025-09-11,reviews,qa_snapshot_mismatch,0,5000,0.0,False
-2025-09-11,reviews,qa_empty_id,0,5000,0.0,False
-2025-09-11,reviews,qa_empty_listing_id,0,5000,0.0,False
-2025-09-11,reviews,qa_empty_date,0,5000,0.0,False
-2025-09-11,reviews,qa_empty_comments,0,5000,0.0,False
-2025-09-11,reviews,qa_bad_date,0,5000,0.0,False
-2025-09-11,reviews,qa_review_after_snapshot,0,5000,0.0,False
-2025-09-11,reviews,qa_review_too_old,0,5000,0.0,False
-2025-09-11,reviews,qa_comment_empty,0,5000,0.0,False
-2025-09-11,reviews,qa_comment_short,0,5000,0.0,False
-2025-09-11,reviews,qa_comment_no_letters,0,5000,0.0,False
-2025-09-11,reviews,qa_comment_automated,0,5000,0.0,False
-2025-09-11,reviews,qa_listing_not_in_snapshot,0,5000,0.0,False
-2025-09-11,reviews,qa_review_not_assigned,0,5000,0.0,False
-2025-09-11,reviews,qa_review_listing_mismatch,0,5000,0.0,False
-2025-09-11,reviews,qa_llm_sample_invalid,0,5000,0.0,False
-2025-09-11,reviews,qa_llm_sample_mismatch,0,5000,0.0,False
-2025-09-11,reviews,qa_manual_sample_invalid,0,5000,0.0,False
-2025-09-11,reviews,qa_manual_sample_mismatch,0,5000,0.0,False
-2025-09-11,reviews,fix_comment_newline,39,5000,0.78,True
-2025-09-11,reviews,fix_comment_html,916,5000,18.32,True
-2025-09-11,reviews,qa_any_issue,0,5000,0.0,False
-2025-12-12,listings,qa_key_missing,0,1000,0.0,False
-2025-12-12,listings,qa_duplicate_key,0,1000,0.0,False
-2025-12-12,listings,qa_snapshot_mismatch,0,1000,0.0,False
-2025-12-12,listings,qa_empty_id,0,1000,0.0,False
-2025-12-12,listings,qa_empty_price,1000,1000,100.0,True
-2025-12-12,listings,qa_empty_neighbourhood_cleansed,0,1000,0.0,False
-2025-12-12,listings,qa_empty_analysis_area,0,1000,0.0,False
-2025-12-12,listings,qa_empty_latitude,0,1000,0.0,False
-2025-12-12,listings,qa_empty_longitude,0,1000,0.0,False
-2025-12-12,listings,qa_price_missing,1000,1000,100.0,True
-2025-12-12,listings,qa_price_parse_error,0,1000,0.0,False
-2025-12-12,listings,qa_price_non_positive,0,1000,0.0,False
-2025-12-12,listings,qa_price_too_low,0,1000,0.0,False
-2025-12-12,listings,qa_price_too_high,0,1000,0.0,False
-2025-12-12,listings,qa_price_invalid,1000,1000,100.0,True
-2025-12-12,listings,qa_min_nights_missing,0,1000,0.0,False
-2025-12-12,listings,qa_min_nights_parse_error,0,1000,0.0,False
-2025-12-12,listings,qa_min_nights_bad_domain,0,1000,0.0,False
-2025-12-12,listings,qa_min_nights_invalid,0,1000,0.0,False
-2025-12-12,listings,qa_min_nights_too_high,0,1000,0.0,False
-2025-12-12,listings,qa_bad_latitude,0,1000,0.0,False
-2025-12-12,listings,qa_bad_longitude,0,1000,0.0,False
-2025-12-12,listings,qa_area_unknown,0,1000,0.0,False
-2025-12-12,listings,qa_area_check_unavailable,0,1000,0.0,False
-2025-12-12,listings,qa_outside_area,1,1000,0.1,True
-2025-12-12,listings,qa_range_accommodates,0,1000,0.0,False
-2025-12-12,listings,qa_range_bedrooms,0,1000,0.0,False
-2025-12-12,listings,qa_range_beds,0,1000,0.0,False
-2025-12-12,listings,qa_range_availability_365,0,1000,0.0,False
-2025-12-12,listings,qa_range_review_scores_rating,0,1000,0.0,False
-2025-12-12,listings,qa_any_issue,1000,1000,100.0,True
-2025-12-12,calendar,qa_key_missing,0,365000,0.0,False
-2025-12-12,calendar,qa_duplicate_key,0,365000,0.0,False
-2025-12-12,calendar,qa_snapshot_mismatch,0,365000,0.0,False
-2025-12-12,calendar,qa_empty_listing_id,0,365000,0.0,False
-2025-12-12,calendar,qa_empty_date,0,365000,0.0,False
-2025-12-12,calendar,qa_empty_available,0,365000,0.0,False
-2025-12-12,calendar,qa_bad_date,0,365000,0.0,False
-2025-12-12,calendar,qa_date_out_of_window,0,365000,0.0,False
-2025-12-12,calendar,qa_bad_available,0,365000,0.0,False
-2025-12-12,calendar,qa_listing_days_odd,0,365000,0.0,False
-2025-12-12,calendar,qa_calendar_min_missing,0,365000,0.0,False
-2025-12-12,calendar,qa_calendar_min_parse_error,0,365000,0.0,False
-2025-12-12,calendar,qa_calendar_min_invalid,0,365000,0.0,False
-2025-12-12,calendar,qa_calendar_max_missing,0,365000,0.0,False
-2025-12-12,calendar,qa_calendar_max_parse_error,0,365000,0.0,False
-2025-12-12,calendar,qa_calendar_max_invalid,0,365000,0.0,False
-2025-12-12,calendar,qa_calendar_min_gt_max,51,365000,0.01,True
-2025-12-12,calendar,qa_listing_not_in_snapshot,0,365000,0.0,False
-2025-12-12,calendar,qa_any_issue,51,365000,0.01,True
-2025-12-12,reviews,qa_key_missing,0,5000,0.0,False
-2025-12-12,reviews,qa_duplicate_key,0,5000,0.0,False
-2025-12-12,reviews,qa_snapshot_mismatch,0,5000,0.0,False
-2025-12-12,reviews,qa_empty_id,0,5000,0.0,False
-2025-12-12,reviews,qa_empty_listing_id,0,5000,0.0,False
-2025-12-12,reviews,qa_empty_date,0,5000,0.0,False
-2025-12-12,reviews,qa_empty_comments,0,5000,0.0,False
-2025-12-12,reviews,qa_bad_date,0,5000,0.0,False
-2025-12-12,reviews,qa_review_after_snapshot,0,5000,0.0,False
-2025-12-12,reviews,qa_review_too_old,0,5000,0.0,False
-2025-12-12,reviews,qa_comment_empty,0,5000,0.0,False
-2025-12-12,reviews,qa_comment_short,0,5000,0.0,False
-2025-12-12,reviews,qa_comment_no_letters,0,5000,0.0,False
-2025-12-12,reviews,qa_comment_automated,0,5000,0.0,False
-2025-12-12,reviews,qa_listing_not_in_snapshot,0,5000,0.0,False
-2025-12-12,reviews,qa_review_not_assigned,0,5000,0.0,False
-2025-12-12,reviews,qa_review_listing_mismatch,0,5000,0.0,False
-2025-12-12,reviews,qa_llm_sample_invalid,0,5000,0.0,False
-2025-12-12,reviews,qa_llm_sample_mismatch,0,5000,0.0,False
-2025-12-12,reviews,qa_manual_sample_invalid,0,5000,0.0,False
-2025-12-12,reviews,qa_manual_sample_mismatch,0,5000,0.0,False
-2025-12-12,reviews,fix_comment_newline,39,5000,0.78,True
-2025-12-12,reviews,fix_comment_html,916,5000,18.32,True
-2025-12-12,reviews,qa_any_issue,0,5000,0.0,False
-2026-03-19,listings,qa_key_missing,0,1000,0.0,False
-2026-03-19,listings,qa_duplicate_key,0,1000,0.0,False
-2026-03-19,listings,qa_snapshot_mismatch,0,1000,0.0,False
-2026-03-19,listings,qa_empty_id,0,1000,0.0,False
-2026-03-19,listings,qa_empty_price,30,1000,3.0,True
-2026-03-19,listings,qa_empty_neighbourhood_cleansed,0,1000,0.0,False
-2026-03-19,listings,qa_empty_analysis_area,0,1000,0.0,False
-2026-03-19,listings,qa_empty_latitude,0,1000,0.0,False
-2026-03-19,listings,qa_empty_longitude,0,1000,0.0,False
-2026-03-19,listings,qa_price_missing,30,1000,3.0,True
-2026-03-19,listings,qa_price_parse_error,0,1000,0.0,False
-2026-03-19,listings,qa_price_non_positive,0,1000,0.0,False
-2026-03-19,listings,qa_price_too_low,4,1000,0.4,True
-2026-03-19,listings,qa_price_too_high,8,1000,0.8,True
-2026-03-19,listings,qa_price_invalid,30,1000,3.0,True
-2026-03-19,listings,qa_min_nights_missing,0,1000,0.0,False
-2026-03-19,listings,qa_min_nights_parse_error,0,1000,0.0,False
-2026-03-19,listings,qa_min_nights_bad_domain,0,1000,0.0,False
-2026-03-19,listings,qa_min_nights_invalid,0,1000,0.0,False
-2026-03-19,listings,qa_min_nights_too_high,0,1000,0.0,False
-2026-03-19,listings,qa_bad_latitude,0,1000,0.0,False
-2026-03-19,listings,qa_bad_longitude,0,1000,0.0,False
-2026-03-19,listings,qa_area_unknown,0,1000,0.0,False
-2026-03-19,listings,qa_area_check_unavailable,0,1000,0.0,False
-2026-03-19,listings,qa_outside_area,1,1000,0.1,True
-2026-03-19,listings,qa_range_accommodates,0,1000,0.0,False
-2026-03-19,listings,qa_range_bedrooms,0,1000,0.0,False
-2026-03-19,listings,qa_range_beds,0,1000,0.0,False
-2026-03-19,listings,qa_range_availability_365,0,1000,0.0,False
-2026-03-19,listings,qa_range_review_scores_rating,0,1000,0.0,False
-2026-03-19,listings,qa_any_issue,43,1000,4.3,True
-2026-03-19,calendar,qa_key_missing,0,365000,0.0,False
-2026-03-19,calendar,qa_duplicate_key,0,365000,0.0,False
-2026-03-19,calendar,qa_snapshot_mismatch,0,365000,0.0,False
-2026-03-19,calendar,qa_empty_listing_id,0,365000,0.0,False
-2026-03-19,calendar,qa_empty_date,0,365000,0.0,False
-2026-03-19,calendar,qa_empty_available,0,365000,0.0,False
-2026-03-19,calendar,qa_bad_date,0,365000,0.0,False
-2026-03-19,calendar,qa_date_out_of_window,0,365000,0.0,False
-2026-03-19,calendar,qa_bad_available,0,365000,0.0,False
-2026-03-19,calendar,qa_listing_days_odd,0,365000,0.0,False
-2026-03-19,calendar,qa_calendar_min_missing,0,365000,0.0,False
-2026-03-19,calendar,qa_calendar_min_parse_error,0,365000,0.0,False
-2026-03-19,calendar,qa_calendar_min_invalid,0,365000,0.0,False
-2026-03-19,calendar,qa_calendar_max_missing,0,365000,0.0,False
-2026-03-19,calendar,qa_calendar_max_parse_error,0,365000,0.0,False
-2026-03-19,calendar,qa_calendar_max_invalid,0,365000,0.0,False
-2026-03-19,calendar,qa_calendar_min_gt_max,0,365000,0.0,False
-2026-03-19,calendar,qa_listing_not_in_snapshot,0,365000,0.0,False
-2026-03-19,calendar,qa_any_issue,0,365000,0.0,False
-2026-03-19,reviews,qa_key_missing,0,5000,0.0,False
-2026-03-19,reviews,qa_duplicate_key,0,5000,0.0,False
-2026-03-19,reviews,qa_snapshot_mismatch,0,5000,0.0,False
-2026-03-19,reviews,qa_empty_id,0,5000,0.0,False
-2026-03-19,reviews,qa_empty_listing_id,0,5000,0.0,False
-2026-03-19,reviews,qa_empty_date,0,5000,0.0,False
-2026-03-19,reviews,qa_empty_comments,0,5000,0.0,False
-2026-03-19,reviews,qa_bad_date,0,5000,0.0,False
-2026-03-19,reviews,qa_review_after_snapshot,0,5000,0.0,False
-2026-03-19,reviews,qa_review_too_old,0,5000,0.0,False
-2026-03-19,reviews,qa_comment_empty,0,5000,0.0,False
-2026-03-19,reviews,qa_comment_short,0,5000,0.0,False
-2026-03-19,reviews,qa_comment_no_letters,0,5000,0.0,False
-2026-03-19,reviews,qa_comment_automated,0,5000,0.0,False
-2026-03-19,reviews,qa_listing_not_in_snapshot,0,5000,0.0,False
-2026-03-19,reviews,qa_review_not_assigned,0,5000,0.0,False
-2026-03-19,reviews,qa_review_listing_mismatch,0,5000,0.0,False
-2026-03-19,reviews,qa_llm_sample_invalid,0,5000,0.0,False
-2026-03-19,reviews,qa_llm_sample_mismatch,0,5000,0.0,False
-2026-03-19,reviews,qa_manual_sample_invalid,0,5000,0.0,False
-2026-03-19,reviews,qa_manual_sample_mismatch,0,5000,0.0,False
-2026-03-19,reviews,fix_comment_newline,39,5000,0.78,True
-2026-03-19,reviews,fix_comment_html,916,5000,18.32,True
-2026-03-19,reviews,qa_any_issue,0,5000,0.0,False
-2026-06-15,listings,qa_key_missing,0,1000,0.0,False
-2026-06-15,listings,qa_duplicate_key,0,1000,0.0,False
-2026-06-15,listings,qa_snapshot_mismatch,0,1000,0.0,False
-2026-06-15,listings,qa_empty_id,0,1000,0.0,False
-2026-06-15,listings,qa_empty_price,20,1000,2.0,True
-2026-06-15,listings,qa_empty_neighbourhood_cleansed,0,1000,0.0,False
-2026-06-15,listings,qa_empty_analysis_area,0,1000,0.0,False
-2026-06-15,listings,qa_empty_latitude,0,1000,0.0,False
-2026-06-15,listings,qa_empty_longitude,0,1000,0.0,False
-2026-06-15,listings,qa_price_missing,20,1000,2.0,True
-2026-06-15,listings,qa_price_parse_error,0,1000,0.0,False
-2026-06-15,listings,qa_price_non_positive,0,1000,0.0,False
-2026-06-15,listings,qa_price_too_low,4,1000,0.4,True
-2026-06-15,listings,qa_price_too_high,10,1000,1.0,True
-2026-06-15,listings,qa_price_invalid,20,1000,2.0,True
-2026-06-15,listings,qa_min_nights_missing,0,1000,0.0,False
-2026-06-15,listings,qa_min_nights_parse_error,0,1000,0.0,False
-2026-06-15,listings,qa_min_nights_bad_domain,0,1000,0.0,False
-2026-06-15,listings,qa_min_nights_invalid,0,1000,0.0,False
-2026-06-15,listings,qa_min_nights_too_high,0,1000,0.0,False
-2026-06-15,listings,qa_bad_latitude,0,1000,0.0,False
-2026-06-15,listings,qa_bad_longitude,0,1000,0.0,False
-2026-06-15,listings,qa_area_unknown,0,1000,0.0,False
-2026-06-15,listings,qa_area_check_unavailable,0,1000,0.0,False
-2026-06-15,listings,qa_outside_area,0,1000,0.0,False
-2026-06-15,listings,qa_range_accommodates,0,1000,0.0,False
-2026-06-15,listings,qa_range_bedrooms,0,1000,0.0,False
-2026-06-15,listings,qa_range_beds,0,1000,0.0,False
-2026-06-15,listings,qa_range_availability_365,0,1000,0.0,False
-2026-06-15,listings,qa_range_review_scores_rating,0,1000,0.0,False
-2026-06-15,listings,qa_any_issue,34,1000,3.4,True
-2026-06-15,calendar,qa_key_missing,0,365000,0.0,False
-2026-06-15,calendar,qa_duplicate_key,0,365000,0.0,False
-2026-06-15,calendar,qa_snapshot_mismatch,0,365000,0.0,False
-2026-06-15,calendar,qa_empty_listing_id,0,365000,0.0,False
-2026-06-15,calendar,qa_empty_date,0,365000,0.0,False
-2026-06-15,calendar,qa_empty_available,0,365000,0.0,False
-2026-06-15,calendar,qa_bad_date,0,365000,0.0,False
-2026-06-15,calendar,qa_date_out_of_window,0,365000,0.0,False
-2026-06-15,calendar,qa_bad_available,0,365000,0.0,False
-2026-06-15,calendar,qa_listing_days_odd,0,365000,0.0,False
-2026-06-15,calendar,qa_calendar_min_missing,0,365000,0.0,False
-2026-06-15,calendar,qa_calendar_min_parse_error,0,365000,0.0,False
-2026-06-15,calendar,qa_calendar_min_invalid,0,365000,0.0,False
-2026-06-15,calendar,qa_calendar_max_missing,0,365000,0.0,False
-2026-06-15,calendar,qa_calendar_max_parse_error,0,365000,0.0,False
-2026-06-15,calendar,qa_calendar_max_invalid,0,365000,0.0,False
-2026-06-15,calendar,qa_calendar_min_gt_max,0,365000,0.0,False
-2026-06-15,calendar,qa_listing_not_in_snapshot,0,365000,0.0,False
-2026-06-15,calendar,qa_any_issue,0,365000,0.0,False
-2026-06-15,reviews,qa_key_missing,0,5000,0.0,False
-2026-06-15,reviews,qa_duplicate_key,0,5000,0.0,False
-2026-06-15,reviews,qa_snapshot_mismatch,0,5000,0.0,False
-2026-06-15,reviews,qa_empty_id,0,5000,0.0,False
-2026-06-15,reviews,qa_empty_listing_id,0,5000,0.0,False
-2026-06-15,reviews,qa_empty_date,0,5000,0.0,False
-2026-06-15,reviews,qa_empty_comments,0,5000,0.0,False
-2026-06-15,reviews,qa_bad_date,0,5000,0.0,False
-2026-06-15,reviews,qa_review_after_snapshot,0,5000,0.0,False
-2026-06-15,reviews,qa_review_too_old,0,5000,0.0,False
-2026-06-15,reviews,qa_comment_empty,0,5000,0.0,False
-2026-06-15,reviews,qa_comment_short,0,5000,0.0,False
-2026-06-15,reviews,qa_comment_no_letters,0,5000,0.0,False
-2026-06-15,reviews,qa_comment_automated,0,5000,0.0,False
-2026-06-15,reviews,qa_listing_not_in_snapshot,0,5000,0.0,False
-2026-06-15,reviews,qa_review_not_assigned,0,5000,0.0,False
-2026-06-15,reviews,qa_review_listing_mismatch,0,5000,0.0,False
-2026-06-15,reviews,qa_llm_sample_invalid,0,5000,0.0,False
-2026-06-15,reviews,qa_llm_sample_mismatch,0,5000,0.0,False
-2026-06-15,reviews,qa_manual_sample_invalid,0,5000,0.0,False
-2026-06-15,reviews,qa_manual_sample_mismatch,0,5000,0.0,False
-2026-06-15,reviews,fix_comment_newline,39,5000,0.78,True
-2026-06-15,reviews,fix_comment_html,916,5000,18.32,True
-2026-06-15,reviews,qa_any_issue,0,5000,0.0,False
+﻿snapshot,table,record_type,rule,true_rows,total_rows,percent,has_issue,metric,unit,before_value,after_value,delta,area,before_n,after_n
+2025-09-11,listings,flag,qa_key_missing,0.0,1000.0,0.0,False,,,,,,,,
+2025-09-11,listings,flag,qa_duplicate_key,0.0,1000.0,0.0,False,,,,,,,,
+2025-09-11,listings,flag,qa_snapshot_mismatch,0.0,1000.0,0.0,False,,,,,,,,
+2025-09-11,listings,flag,qa_empty_id,0.0,1000.0,0.0,False,,,,,,,,
+2025-09-11,listings,flag,qa_empty_neighbourhood_cleansed,0.0,1000.0,0.0,False,,,,,,,,
+2025-09-11,listings,flag,qa_empty_analysis_area,0.0,1000.0,0.0,False,,,,,,,,
+2025-09-11,listings,flag,qa_empty_latitude,0.0,1000.0,0.0,False,,,,,,,,
+2025-09-11,listings,flag,qa_empty_longitude,0.0,1000.0,0.0,False,,,,,,,,
+2025-09-11,listings,flag,qa_min_nights_missing,0.0,1000.0,0.0,False,,,,,,,,
+2025-09-11,listings,flag,qa_min_nights_parse_error,0.0,1000.0,0.0,False,,,,,,,,
+2025-09-11,listings,flag,qa_min_nights_bad_domain,0.0,1000.0,0.0,False,,,,,,,,
+2025-09-11,listings,flag,qa_min_nights_invalid,0.0,1000.0,0.0,False,,,,,,,,
+2025-09-11,listings,flag,qa_min_nights_too_high,0.0,1000.0,0.0,False,,,,,,,,
+2025-09-11,listings,flag,qa_bad_latitude,0.0,1000.0,0.0,False,,,,,,,,
+2025-09-11,listings,flag,qa_bad_longitude,0.0,1000.0,0.0,False,,,,,,,,
+2025-09-11,listings,flag,qa_area_unknown,0.0,1000.0,0.0,False,,,,,,,,
+2025-09-11,listings,flag,qa_area_check_unavailable,0.0,1000.0,0.0,False,,,,,,,,
+2025-09-11,listings,flag,qa_outside_area,1.0,1000.0,0.1,True,,,,,,,,
+2025-09-11,listings,flag,qa_range_accommodates,0.0,1000.0,0.0,False,,,,,,,,
+2025-09-11,listings,flag,qa_range_bedrooms,0.0,1000.0,0.0,False,,,,,,,,
+2025-09-11,listings,flag,qa_range_beds,0.0,1000.0,0.0,False,,,,,,,,
+2025-09-11,listings,flag,qa_range_availability_365,0.0,1000.0,0.0,False,,,,,,,,
+2025-09-11,listings,flag,qa_range_review_scores_rating,0.0,1000.0,0.0,False,,,,,,,,
+2025-09-11,listings,flag,qa_any_issue,1.0,1000.0,0.1,True,,,,,,,,
+2025-09-11,listings,row_count,so_dong_qua_qa,,,,,so_dong,dòng,1000.0,1000.0,0.0,,,
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.85,4.85,0.0,Agincourt North,1.0,1.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.94,4.94,0.0,Agincourt South-Malvern West,3.0,3.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Alderwood,2.0,2.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.872195121951219,4.872195121951219,0.0,Annex,41.0,41.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.883333333333333,4.883333333333333,0.0,Banbury-Don Mills,3.0,3.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.920000000000001,4.920000000000001,0.0,Bathurst Manor,3.0,3.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.8533333333333335,4.8533333333333335,0.0,Bay Street Corridor,21.0,21.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.917142857142857,4.917142857142857,0.0,Bayview Village,7.0,7.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.863333333333333,4.863333333333333,0.0,Bayview Woods-Steeles,3.0,3.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.915,4.915,0.0,Bedford Park-Nortown,2.0,2.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.94,4.94,0.0,Beechborough-Greenbrook,3.0,3.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.875,4.875,0.0,Birchcliffe-Cliffside,8.0,8.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.14,4.14,0.0,Black Creek,1.0,1.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.81,4.81,0.0,Briar Hill-Belgravia,1.0,1.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.895,4.895,0.0,Bridle Path-Sunnybrook-York Mills,2.0,2.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.8625,4.8625,0.0,Brookhaven-Amesbury,4.0,4.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.836666666666667,4.836666666666667,0.0,Cabbagetown-South St.James Town,9.0,9.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.873333333333334,4.873333333333334,0.0,Caledonia-Fairbank,3.0,3.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.890000000000001,4.890000000000001,0.0,Casa Loma,2.0,2.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.913333333333333,4.913333333333333,0.0,Centennial Scarborough,3.0,3.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.693043478260869,4.693043478260869,0.0,Church-Yonge Corridor,23.0,23.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.861666666666667,4.861666666666667,0.0,Clairlea-Birchmount,6.0,6.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.739999999999999,4.739999999999999,0.0,Clanton Park,3.0,3.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Cliffcrest,2.0,2.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.9188888888888895,4.9188888888888895,0.0,Corso Italia-Davenport,9.0,9.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.855,4.855,0.0,Danforth,2.0,2.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.75,4.75,0.0,Danforth East York,1.0,1.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.578,4.578,0.0,Don Valley Village,5.0,5.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.84909090909091,4.84909090909091,0.0,Dovercourt-Wallace Emerson-Junction,33.0,33.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.614,4.614,0.0,Downsview-Roding-CFB,5.0,5.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.808888888888889,4.8025,-0.006388888888888999,Dufferin Grove,9.0,8.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.82923076923077,4.82923076923077,0.0,East End-Danforth,13.0,13.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.94,4.94,0.0,Eglinton East,1.0,1.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.93,4.93,0.0,Elms-Old Rexdale,1.0,1.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.882,4.882,0.0,Englemount-Lawrence,5.0,5.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.87,4.87,0.0,Eringate-Centennial-West Deane,2.0,2.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Etobicoke West Mall,1.0,1.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.833333333333333,4.833333333333333,0.0,Flemingdon Park,3.0,3.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,3.99,3.99,0.0,Forest Hill South,2.0,2.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.88,4.88,0.0,Glenfield-Jane Heights,2.0,2.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.921666666666667,4.921666666666667,0.0,Greenwood-Coxwell,6.0,6.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.904999999999999,4.904999999999999,0.0,Guildwood,2.0,2.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Henry Farm,2.0,2.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.782857142857144,4.782857142857144,0.0,High Park North,7.0,7.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.944545454545454,4.944545454545454,0.0,High Park-Swansea,11.0,11.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.6625,4.6625,0.0,Highland Creek,4.0,4.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Hillcrest Village,2.0,2.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.67,4.67,0.0,Humbermede,1.0,1.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.7725,4.7725,0.0,Humewood-Cedarvale,4.0,4.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.784666666666666,4.784666666666666,0.0,Islington-City Centre West,15.0,15.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.752727272727273,4.752727272727273,0.0,Junction Area,11.0,11.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.866666666666666,4.866666666666666,0.0,Keelesdale-Eglinton West,3.0,3.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.71,4.71,0.0,Kennedy Park,1.0,1.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.7195,4.7195,0.0,Kensington-Chinatown,20.0,20.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.815,4.815,0.0,Kingsview Village-The Westway,6.0,6.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Kingsway South,1.0,1.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.645,4.645,0.0,L'Amoreaux,4.0,4.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.996666666666667,4.996666666666667,0.0,Lambton Baby Point,3.0,3.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.773333333333333,4.773333333333333,0.0,Lansing-Westgate,6.0,6.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Lawrence Park North,1.0,1.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.822222222222222,4.822222222222222,0.0,Lawrence Park South,9.0,9.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.8125,4.8125,0.0,Leaside-Bennington,4.0,4.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.827222222222222,4.827222222222222,0.0,Little Portugal,18.0,18.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.895714285714286,4.895714285714286,0.0,Long Branch,7.0,7.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.87,4.87,0.0,Markland Wood,1.0,1.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.8,4.8,0.0,Milliken,2.0,2.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.871666666666667,4.871666666666667,0.0,Mimico (includes Humber Bay Shores),6.0,6.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.824,4.824,0.0,Moss Park,25.0,25.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.835,4.835,0.0,Mount Dennis,2.0,2.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.77,4.77,0.0,Mount Olive-Silverstone-Jamestown,1.0,1.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.565,4.565,0.0,Mount Pleasant East,4.0,4.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.904444444444445,4.904444444444445,0.0,Mount Pleasant West,9.0,9.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.91,4.91,0.0,New Toronto,2.0,2.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.845714285714286,4.845714285714286,0.0,Newtonbrook East,7.0,7.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Newtonbrook West,2.0,2.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.879166666666666,4.879166666666666,0.0,Niagara,36.0,36.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.785714285714286,4.785714285714286,0.0,North Riverdale,7.0,7.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.688000000000001,4.688000000000001,0.0,North St.James Town,5.0,5.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.783333333333334,4.783333333333334,0.0,O'Connor-Parkview,3.0,3.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.91,4.91,0.0,Oakridge,3.0,3.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.875,4.875,0.0,Oakwood Village,2.0,2.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.916666666666667,4.916666666666667,0.0,Old East York,6.0,6.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.7935,4.7935,0.0,Palmerston-Little Italy,20.0,20.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.795,4.795,0.0,Parkwoods-Donalda,6.0,6.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.93,4.93,0.0,Playter Estates-Danforth,2.0,2.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.75,4.75,0.0,Pleasant View,2.0,2.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Regent Park,2.0,2.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.896666666666667,4.896666666666667,0.0,Rexdale-Kipling,3.0,3.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.866,4.866,0.0,Rockcliffe-Smythe,5.0,5.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.851428571428571,4.851428571428571,0.0,Roncesvalles,7.0,7.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.8933333333333335,4.8933333333333335,0.0,Rosedale-Moore Park,3.0,3.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.876666666666666,4.876666666666666,0.0,Runnymede-Bloor West Village,3.0,3.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.515000000000001,4.515000000000001,0.0,South Parkdale,8.0,8.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.9088,4.9088,0.0,South Riverdale,25.0,25.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.89,4.89,0.0,St.Andrew-Windfields,1.0,1.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.865,4.865,0.0,Steeles,4.0,4.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.951428571428572,4.951428571428572,0.0,Stonegate-Queensway,7.0,7.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.835,4.835,0.0,Tam O'Shanter-Sullivan,2.0,2.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.895,4.895,0.0,Taylor-Massey,2.0,2.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.8989473684210525,4.8989473684210525,0.0,The Beaches,19.0,19.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.9399999999999995,4.9399999999999995,0.0,Thistletown-Beaumond Heights,2.0,2.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Thorncliffe Park,1.0,1.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.875500000000001,4.875500000000001,0.0,Trinity-Bellwoods,20.0,20.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.75,4.75,0.0,University,3.0,3.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.86,4.86,0.0,Victoria Village,1.0,1.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.824784688995216,4.824784688995216,0.0,Waterfront Communities-The Island,209.0,209.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.6,4.6,0.0,West Hill,1.0,1.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.886,4.886,0.0,West Humber-Clairville,5.0,5.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.946666666666666,4.946666666666666,0.0,Westminster-Branson,3.0,3.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Weston,1.0,1.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.8100000000000005,4.8100000000000005,0.0,Weston-Pellam Park,5.0,5.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.9175,4.9175,0.0,Wexford/Maryvale,4.0,4.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.9511111111111115,4.9511111111111115,0.0,Willowdale East,18.0,18.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.745,4.745,0.0,Willowdale West,4.0,4.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.865,4.865,0.0,Willowridge-Martingrove-Richview,2.0,2.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.835,4.835,0.0,Woburn,2.0,2.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.91,4.91,0.0,Woodbine Corridor,5.0,5.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.863333333333333,4.863333333333333,0.0,Woodbine-Lumsden,3.0,3.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.977142857142858,4.977142857142858,0.0,Wychwood,7.0,7.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Yonge-Eglinton,2.0,2.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.83,4.83,0.0,Yonge-St.Clair,2.0,2.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.5875,4.5875,0.0,York University Heights,4.0,4.0
+2025-09-11,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.8825,4.8825,0.0,Yorkdale-Glen Park,4.0,4.0
+2025-09-11,calendar,flag,qa_key_missing,0.0,365000.0,0.0,False,,,,,,,,
+2025-09-11,calendar,flag,qa_duplicate_key,0.0,365000.0,0.0,False,,,,,,,,
+2025-09-11,calendar,flag,qa_snapshot_mismatch,0.0,365000.0,0.0,False,,,,,,,,
+2025-09-11,calendar,flag,qa_empty_listing_id,0.0,365000.0,0.0,False,,,,,,,,
+2025-09-11,calendar,flag,qa_empty_date,0.0,365000.0,0.0,False,,,,,,,,
+2025-09-11,calendar,flag,qa_empty_available,0.0,365000.0,0.0,False,,,,,,,,
+2025-09-11,calendar,flag,qa_bad_date,0.0,365000.0,0.0,False,,,,,,,,
+2025-09-11,calendar,flag,qa_date_out_of_window,0.0,365000.0,0.0,False,,,,,,,,
+2025-09-11,calendar,flag,qa_bad_available,0.0,365000.0,0.0,False,,,,,,,,
+2025-09-11,calendar,flag,qa_listing_days_odd,0.0,365000.0,0.0,False,,,,,,,,
+2025-09-11,calendar,flag,qa_calendar_min_missing,0.0,365000.0,0.0,False,,,,,,,,
+2025-09-11,calendar,flag,qa_calendar_min_parse_error,0.0,365000.0,0.0,False,,,,,,,,
+2025-09-11,calendar,flag,qa_calendar_min_invalid,0.0,365000.0,0.0,False,,,,,,,,
+2025-09-11,calendar,flag,qa_calendar_max_missing,0.0,365000.0,0.0,False,,,,,,,,
+2025-09-11,calendar,flag,qa_calendar_max_parse_error,0.0,365000.0,0.0,False,,,,,,,,
+2025-09-11,calendar,flag,qa_calendar_max_invalid,0.0,365000.0,0.0,False,,,,,,,,
+2025-09-11,calendar,flag,qa_calendar_min_gt_max,133.0,365000.0,0.04,True,,,,,,,,
+2025-09-11,calendar,flag,qa_listing_not_in_snapshot,0.0,365000.0,0.0,False,,,,,,,,
+2025-09-11,calendar,flag,qa_any_issue,133.0,365000.0,0.04,True,,,,,,,,
+2025-09-11,calendar,row_count,so_dong_qua_qa,,,,,so_dong,dòng,365000.0,365000.0,0.0,,,
+2025-09-11,reviews,flag,qa_key_missing,0.0,5000.0,0.0,False,,,,,,,,
+2025-09-11,reviews,flag,qa_duplicate_key,0.0,5000.0,0.0,False,,,,,,,,
+2025-09-11,reviews,flag,qa_snapshot_mismatch,0.0,5000.0,0.0,False,,,,,,,,
+2025-09-11,reviews,flag,qa_empty_id,0.0,5000.0,0.0,False,,,,,,,,
+2025-09-11,reviews,flag,qa_empty_listing_id,0.0,5000.0,0.0,False,,,,,,,,
+2025-09-11,reviews,flag,qa_empty_date,0.0,5000.0,0.0,False,,,,,,,,
+2025-09-11,reviews,flag,qa_empty_comments,0.0,5000.0,0.0,False,,,,,,,,
+2025-09-11,reviews,flag,qa_bad_date,0.0,5000.0,0.0,False,,,,,,,,
+2025-09-11,reviews,flag,qa_review_after_snapshot,0.0,5000.0,0.0,False,,,,,,,,
+2025-09-11,reviews,flag,qa_review_too_old,0.0,5000.0,0.0,False,,,,,,,,
+2025-09-11,reviews,flag,qa_comment_empty,0.0,5000.0,0.0,False,,,,,,,,
+2025-09-11,reviews,flag,qa_comment_short,0.0,5000.0,0.0,False,,,,,,,,
+2025-09-11,reviews,flag,qa_comment_no_letters,0.0,5000.0,0.0,False,,,,,,,,
+2025-09-11,reviews,flag,qa_comment_automated,0.0,5000.0,0.0,False,,,,,,,,
+2025-09-11,reviews,flag,qa_listing_not_in_snapshot,0.0,5000.0,0.0,False,,,,,,,,
+2025-09-11,reviews,flag,qa_review_not_assigned,0.0,5000.0,0.0,False,,,,,,,,
+2025-09-11,reviews,flag,qa_review_listing_mismatch,0.0,5000.0,0.0,False,,,,,,,,
+2025-09-11,reviews,flag,qa_llm_sample_invalid,0.0,5000.0,0.0,False,,,,,,,,
+2025-09-11,reviews,flag,qa_llm_sample_mismatch,0.0,5000.0,0.0,False,,,,,,,,
+2025-09-11,reviews,flag,qa_manual_sample_invalid,0.0,5000.0,0.0,False,,,,,,,,
+2025-09-11,reviews,flag,qa_manual_sample_mismatch,0.0,5000.0,0.0,False,,,,,,,,
+2025-09-11,reviews,fix,fix_comment_newline,39.0,5000.0,0.78,,,,,,,,,
+2025-09-11,reviews,fix,fix_comment_html,916.0,5000.0,18.32,,,,,,,,,
+2025-09-11,reviews,flag,qa_any_issue,0.0,5000.0,0.0,False,,,,,,,,
+2025-09-11,reviews,row_count,so_dong_qua_qa,,,,,so_dong,dòng,5000.0,5000.0,0.0,,,
+2025-12-12,listings,flag,qa_key_missing,0.0,1000.0,0.0,False,,,,,,,,
+2025-12-12,listings,flag,qa_duplicate_key,0.0,1000.0,0.0,False,,,,,,,,
+2025-12-12,listings,flag,qa_snapshot_mismatch,0.0,1000.0,0.0,False,,,,,,,,
+2025-12-12,listings,flag,qa_empty_id,0.0,1000.0,0.0,False,,,,,,,,
+2025-12-12,listings,flag,qa_empty_neighbourhood_cleansed,0.0,1000.0,0.0,False,,,,,,,,
+2025-12-12,listings,flag,qa_empty_analysis_area,0.0,1000.0,0.0,False,,,,,,,,
+2025-12-12,listings,flag,qa_empty_latitude,0.0,1000.0,0.0,False,,,,,,,,
+2025-12-12,listings,flag,qa_empty_longitude,0.0,1000.0,0.0,False,,,,,,,,
+2025-12-12,listings,flag,qa_min_nights_missing,0.0,1000.0,0.0,False,,,,,,,,
+2025-12-12,listings,flag,qa_min_nights_parse_error,0.0,1000.0,0.0,False,,,,,,,,
+2025-12-12,listings,flag,qa_min_nights_bad_domain,0.0,1000.0,0.0,False,,,,,,,,
+2025-12-12,listings,flag,qa_min_nights_invalid,0.0,1000.0,0.0,False,,,,,,,,
+2025-12-12,listings,flag,qa_min_nights_too_high,0.0,1000.0,0.0,False,,,,,,,,
+2025-12-12,listings,flag,qa_bad_latitude,0.0,1000.0,0.0,False,,,,,,,,
+2025-12-12,listings,flag,qa_bad_longitude,0.0,1000.0,0.0,False,,,,,,,,
+2025-12-12,listings,flag,qa_area_unknown,0.0,1000.0,0.0,False,,,,,,,,
+2025-12-12,listings,flag,qa_area_check_unavailable,0.0,1000.0,0.0,False,,,,,,,,
+2025-12-12,listings,flag,qa_outside_area,1.0,1000.0,0.1,True,,,,,,,,
+2025-12-12,listings,flag,qa_range_accommodates,0.0,1000.0,0.0,False,,,,,,,,
+2025-12-12,listings,flag,qa_range_bedrooms,0.0,1000.0,0.0,False,,,,,,,,
+2025-12-12,listings,flag,qa_range_beds,0.0,1000.0,0.0,False,,,,,,,,
+2025-12-12,listings,flag,qa_range_availability_365,0.0,1000.0,0.0,False,,,,,,,,
+2025-12-12,listings,flag,qa_range_review_scores_rating,0.0,1000.0,0.0,False,,,,,,,,
+2025-12-12,listings,flag,qa_any_issue,1.0,1000.0,0.1,True,,,,,,,,
+2025-12-12,listings,row_count,so_dong_qua_qa,,,,,so_dong,dòng,1000.0,1000.0,0.0,,,
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.83,4.83,0.0,Agincourt North,1.0,1.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.94,4.94,0.0,Agincourt South-Malvern West,3.0,3.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.984999999999999,4.984999999999999,0.0,Alderwood,2.0,2.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.8656097560975615,4.8656097560975615,0.0,Annex,41.0,41.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.8999999999999995,4.8999999999999995,0.0,Banbury-Don Mills,3.0,3.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.94,4.94,0.0,Bathurst Manor,4.0,4.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.86047619047619,4.86047619047619,0.0,Bay Street Corridor,21.0,21.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.914285714285714,4.914285714285714,0.0,Bayview Village,7.0,7.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.863333333333333,4.863333333333333,0.0,Bayview Woods-Steeles,3.0,3.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.915,4.915,0.0,Bedford Park-Nortown,2.0,2.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.896666666666667,4.896666666666667,0.0,Beechborough-Greenbrook,3.0,3.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.87125,4.87125,0.0,Birchcliffe-Cliffside,8.0,8.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.14,4.14,0.0,Black Creek,1.0,1.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.81,4.81,0.0,Briar Hill-Belgravia,1.0,1.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.9,4.9,0.0,Bridle Path-Sunnybrook-York Mills,2.0,2.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.87,4.87,0.0,Brookhaven-Amesbury,4.0,4.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.8244444444444445,4.8244444444444445,0.0,Cabbagetown-South St.James Town,9.0,9.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.8225,4.8225,0.0,Caledonia-Fairbank,4.0,4.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.890000000000001,4.890000000000001,0.0,Casa Loma,2.0,2.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.916666666666667,4.916666666666667,0.0,Centennial Scarborough,3.0,3.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.699565217391305,4.699565217391305,0.0,Church-Yonge Corridor,23.0,23.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.87,4.87,0.0,Clairlea-Birchmount,6.0,6.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.726666666666667,4.726666666666667,0.0,Clanton Park,3.0,3.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Cliffcrest,2.0,2.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.921111111111111,4.921111111111111,0.0,Corso Italia-Davenport,9.0,9.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.855,4.855,0.0,Danforth,2.0,2.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.76,4.76,0.0,Danforth East York,1.0,1.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.604,4.604,0.0,Don Valley Village,5.0,5.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.8545454545454545,4.8545454545454545,0.0,Dovercourt-Wallace Emerson-Junction,33.0,33.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.62,4.62,0.0,Downsview-Roding-CFB,5.0,5.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.761111111111111,4.745,-0.016111111111110965,Dufferin Grove,9.0,8.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.8307692307692305,4.8307692307692305,0.0,East End-Danforth,13.0,13.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.94,4.94,0.0,Eglinton East,1.0,1.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.92,4.92,0.0,Elms-Old Rexdale,1.0,1.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.884,4.884,0.0,Englemount-Lawrence,5.0,5.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.865,4.865,0.0,Eringate-Centennial-West Deane,2.0,2.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Etobicoke West Mall,1.0,1.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.84,4.84,0.0,Flemingdon Park,3.0,3.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,3.99,3.99,0.0,Forest Hill South,2.0,2.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.88,4.88,0.0,Glenfield-Jane Heights,2.0,2.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.926666666666667,4.926666666666667,0.0,Greenwood-Coxwell,6.0,6.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.845,4.845,0.0,Guildwood,2.0,2.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Henry Farm,2.0,2.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.825,4.825,0.0,High Park North,8.0,8.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.944545454545454,4.944545454545454,0.0,High Park-Swansea,11.0,11.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.68,4.68,0.0,Highland Creek,4.0,4.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Hillcrest Village,2.0,2.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.67,4.67,0.0,Humbermede,1.0,1.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.765000000000001,4.765000000000001,0.0,Humewood-Cedarvale,4.0,4.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.784000000000001,4.784000000000001,0.0,Islington-City Centre West,15.0,15.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.745454545454546,4.745454545454546,0.0,Junction Area,11.0,11.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.87,4.87,0.0,Keelesdale-Eglinton West,3.0,3.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.71,4.71,0.0,Kennedy Park,1.0,1.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.7280952380952375,4.7280952380952375,0.0,Kensington-Chinatown,21.0,21.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.701428571428571,4.701428571428571,0.0,Kingsview Village-The Westway,7.0,7.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Kingsway South,1.0,1.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.657500000000001,4.657500000000001,0.0,L'Amoreaux,4.0,4.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.886666666666667,4.886666666666667,0.0,Lambton Baby Point,3.0,3.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.808571428571428,4.808571428571428,0.0,Lansing-Westgate,7.0,7.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Lawrence Park North,1.0,1.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.822222222222222,4.822222222222222,0.0,Lawrence Park South,9.0,9.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.82,4.82,0.0,Leaside-Bennington,4.0,4.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.7836842105263155,4.7836842105263155,0.0,Little Portugal,19.0,19.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.892857142857143,4.892857142857143,0.0,Long Branch,7.0,7.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.87,4.87,0.0,Markland Wood,1.0,1.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.8,4.8,0.0,Milliken,2.0,2.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.882857142857143,4.882857142857143,0.0,Mimico (includes Humber Bay Shores),7.0,7.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.816538461538462,4.816538461538462,0.0,Moss Park,26.0,26.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.875,4.875,0.0,Mount Dennis,2.0,2.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.77,4.77,0.0,Mount Olive-Silverstone-Jamestown,1.0,1.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.5600000000000005,4.5600000000000005,0.0,Mount Pleasant East,4.0,4.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.901111111111111,4.901111111111111,0.0,Mount Pleasant West,9.0,9.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.91,4.91,0.0,New Toronto,2.0,2.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.837142857142857,4.837142857142857,0.0,Newtonbrook East,7.0,7.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Newtonbrook West,4.0,4.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.8694444444444445,4.8694444444444445,0.0,Niagara,36.0,36.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.7871428571428565,4.7871428571428565,0.0,North Riverdale,7.0,7.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.7,4.7,0.0,North St.James Town,5.0,5.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.766666666666667,4.766666666666667,0.0,O'Connor-Parkview,3.0,3.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.95,4.95,0.0,Oakridge,3.0,3.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.880000000000001,4.880000000000001,0.0,Oakwood Village,2.0,2.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.916666666666667,4.916666666666667,0.0,Old East York,6.0,6.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.793,4.793,0.0,Palmerston-Little Italy,20.0,20.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.81,4.81,0.0,Parkwoods-Donalda,6.0,6.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.9350000000000005,4.9350000000000005,0.0,Playter Estates-Danforth,2.0,2.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.73,4.73,0.0,Pleasant View,2.0,2.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Regent Park,2.0,2.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.896666666666667,4.896666666666667,0.0,Rexdale-Kipling,3.0,3.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.832,4.832,0.0,Rockcliffe-Smythe,5.0,5.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.868571428571428,4.868571428571428,0.0,Roncesvalles,7.0,7.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.883333333333334,4.883333333333334,0.0,Rosedale-Moore Park,3.0,3.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.883333333333334,4.883333333333334,0.0,Runnymede-Bloor West Village,3.0,3.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.585555555555555,4.585555555555555,0.0,South Parkdale,9.0,9.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.87576923076923,4.87576923076923,0.0,South Riverdale,26.0,26.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.89,4.89,0.0,St.Andrew-Windfields,1.0,1.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.82,4.82,0.0,Steeles,4.0,4.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.957142857142857,4.957142857142857,0.0,Stonegate-Queensway,7.0,7.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.84,4.84,0.0,Tam O'Shanter-Sullivan,2.0,2.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.885,4.885,0.0,Taylor-Massey,2.0,2.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.8999999999999995,4.8999999999999995,0.0,The Beaches,19.0,19.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.9399999999999995,4.9399999999999995,0.0,Thistletown-Beaumond Heights,2.0,2.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Thorncliffe Park,1.0,1.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.876666666666667,4.876666666666667,0.0,Trinity-Bellwoods,21.0,21.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.723333333333334,4.723333333333334,0.0,University,3.0,3.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.87,4.87,0.0,Victoria Village,1.0,1.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.829579439252337,4.829579439252337,0.0,Waterfront Communities-The Island,214.0,214.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.6,4.6,0.0,West Hill,1.0,1.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.880000000000001,4.880000000000001,0.0,West Humber-Clairville,5.0,5.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.946666666666666,4.946666666666666,0.0,Westminster-Branson,3.0,3.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Weston,1.0,1.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.814,4.814,0.0,Weston-Pellam Park,5.0,5.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.9375,4.9375,0.0,Wexford/Maryvale,4.0,4.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.951666666666666,4.951666666666666,0.0,Willowdale East,18.0,18.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.662,4.662,0.0,Willowdale West,5.0,5.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.875,4.875,0.0,Willowridge-Martingrove-Richview,2.0,2.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.835,4.835,0.0,Woburn,2.0,2.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.91,4.91,0.0,Woodbine Corridor,5.0,5.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.863333333333333,4.863333333333333,0.0,Woodbine-Lumsden,3.0,3.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.967142857142858,4.967142857142858,0.0,Wychwood,7.0,7.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Yonge-Eglinton,2.0,2.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.83,4.83,0.0,Yonge-St.Clair,2.0,2.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.5875,4.5875,0.0,York University Heights,4.0,4.0
+2025-12-12,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.8825,4.8825,0.0,Yorkdale-Glen Park,4.0,4.0
+2025-12-12,calendar,flag,qa_key_missing,0.0,365000.0,0.0,False,,,,,,,,
+2025-12-12,calendar,flag,qa_duplicate_key,0.0,365000.0,0.0,False,,,,,,,,
+2025-12-12,calendar,flag,qa_snapshot_mismatch,0.0,365000.0,0.0,False,,,,,,,,
+2025-12-12,calendar,flag,qa_empty_listing_id,0.0,365000.0,0.0,False,,,,,,,,
+2025-12-12,calendar,flag,qa_empty_date,0.0,365000.0,0.0,False,,,,,,,,
+2025-12-12,calendar,flag,qa_empty_available,0.0,365000.0,0.0,False,,,,,,,,
+2025-12-12,calendar,flag,qa_bad_date,0.0,365000.0,0.0,False,,,,,,,,
+2025-12-12,calendar,flag,qa_date_out_of_window,0.0,365000.0,0.0,False,,,,,,,,
+2025-12-12,calendar,flag,qa_bad_available,0.0,365000.0,0.0,False,,,,,,,,
+2025-12-12,calendar,flag,qa_listing_days_odd,0.0,365000.0,0.0,False,,,,,,,,
+2025-12-12,calendar,flag,qa_calendar_min_missing,0.0,365000.0,0.0,False,,,,,,,,
+2025-12-12,calendar,flag,qa_calendar_min_parse_error,0.0,365000.0,0.0,False,,,,,,,,
+2025-12-12,calendar,flag,qa_calendar_min_invalid,0.0,365000.0,0.0,False,,,,,,,,
+2025-12-12,calendar,flag,qa_calendar_max_missing,0.0,365000.0,0.0,False,,,,,,,,
+2025-12-12,calendar,flag,qa_calendar_max_parse_error,0.0,365000.0,0.0,False,,,,,,,,
+2025-12-12,calendar,flag,qa_calendar_max_invalid,0.0,365000.0,0.0,False,,,,,,,,
+2025-12-12,calendar,flag,qa_calendar_min_gt_max,51.0,365000.0,0.01,True,,,,,,,,
+2025-12-12,calendar,flag,qa_listing_not_in_snapshot,0.0,365000.0,0.0,False,,,,,,,,
+2025-12-12,calendar,flag,qa_any_issue,51.0,365000.0,0.01,True,,,,,,,,
+2025-12-12,calendar,row_count,so_dong_qua_qa,,,,,so_dong,dòng,365000.0,365000.0,0.0,,,
+2025-12-12,reviews,flag,qa_key_missing,0.0,5000.0,0.0,False,,,,,,,,
+2025-12-12,reviews,flag,qa_duplicate_key,0.0,5000.0,0.0,False,,,,,,,,
+2025-12-12,reviews,flag,qa_snapshot_mismatch,0.0,5000.0,0.0,False,,,,,,,,
+2025-12-12,reviews,flag,qa_empty_id,0.0,5000.0,0.0,False,,,,,,,,
+2025-12-12,reviews,flag,qa_empty_listing_id,0.0,5000.0,0.0,False,,,,,,,,
+2025-12-12,reviews,flag,qa_empty_date,0.0,5000.0,0.0,False,,,,,,,,
+2025-12-12,reviews,flag,qa_empty_comments,0.0,5000.0,0.0,False,,,,,,,,
+2025-12-12,reviews,flag,qa_bad_date,0.0,5000.0,0.0,False,,,,,,,,
+2025-12-12,reviews,flag,qa_review_after_snapshot,0.0,5000.0,0.0,False,,,,,,,,
+2025-12-12,reviews,flag,qa_review_too_old,0.0,5000.0,0.0,False,,,,,,,,
+2025-12-12,reviews,flag,qa_comment_empty,0.0,5000.0,0.0,False,,,,,,,,
+2025-12-12,reviews,flag,qa_comment_short,0.0,5000.0,0.0,False,,,,,,,,
+2025-12-12,reviews,flag,qa_comment_no_letters,0.0,5000.0,0.0,False,,,,,,,,
+2025-12-12,reviews,flag,qa_comment_automated,0.0,5000.0,0.0,False,,,,,,,,
+2025-12-12,reviews,flag,qa_listing_not_in_snapshot,0.0,5000.0,0.0,False,,,,,,,,
+2025-12-12,reviews,flag,qa_review_not_assigned,0.0,5000.0,0.0,False,,,,,,,,
+2025-12-12,reviews,flag,qa_review_listing_mismatch,0.0,5000.0,0.0,False,,,,,,,,
+2025-12-12,reviews,flag,qa_llm_sample_invalid,0.0,5000.0,0.0,False,,,,,,,,
+2025-12-12,reviews,flag,qa_llm_sample_mismatch,0.0,5000.0,0.0,False,,,,,,,,
+2025-12-12,reviews,flag,qa_manual_sample_invalid,0.0,5000.0,0.0,False,,,,,,,,
+2025-12-12,reviews,flag,qa_manual_sample_mismatch,0.0,5000.0,0.0,False,,,,,,,,
+2025-12-12,reviews,fix,fix_comment_newline,39.0,5000.0,0.78,,,,,,,,,
+2025-12-12,reviews,fix,fix_comment_html,916.0,5000.0,18.32,,,,,,,,,
+2025-12-12,reviews,flag,qa_any_issue,0.0,5000.0,0.0,False,,,,,,,,
+2025-12-12,reviews,row_count,so_dong_qua_qa,,,,,so_dong,dòng,5000.0,5000.0,0.0,,,
+2026-03-19,listings,flag,qa_key_missing,0.0,1000.0,0.0,False,,,,,,,,
+2026-03-19,listings,flag,qa_duplicate_key,0.0,1000.0,0.0,False,,,,,,,,
+2026-03-19,listings,flag,qa_snapshot_mismatch,0.0,1000.0,0.0,False,,,,,,,,
+2026-03-19,listings,flag,qa_empty_id,0.0,1000.0,0.0,False,,,,,,,,
+2026-03-19,listings,flag,qa_empty_neighbourhood_cleansed,0.0,1000.0,0.0,False,,,,,,,,
+2026-03-19,listings,flag,qa_empty_analysis_area,0.0,1000.0,0.0,False,,,,,,,,
+2026-03-19,listings,flag,qa_empty_latitude,0.0,1000.0,0.0,False,,,,,,,,
+2026-03-19,listings,flag,qa_empty_longitude,0.0,1000.0,0.0,False,,,,,,,,
+2026-03-19,listings,flag,qa_min_nights_missing,0.0,1000.0,0.0,False,,,,,,,,
+2026-03-19,listings,flag,qa_min_nights_parse_error,0.0,1000.0,0.0,False,,,,,,,,
+2026-03-19,listings,flag,qa_min_nights_bad_domain,0.0,1000.0,0.0,False,,,,,,,,
+2026-03-19,listings,flag,qa_min_nights_invalid,0.0,1000.0,0.0,False,,,,,,,,
+2026-03-19,listings,flag,qa_min_nights_too_high,0.0,1000.0,0.0,False,,,,,,,,
+2026-03-19,listings,flag,qa_bad_latitude,0.0,1000.0,0.0,False,,,,,,,,
+2026-03-19,listings,flag,qa_bad_longitude,0.0,1000.0,0.0,False,,,,,,,,
+2026-03-19,listings,flag,qa_area_unknown,0.0,1000.0,0.0,False,,,,,,,,
+2026-03-19,listings,flag,qa_area_check_unavailable,0.0,1000.0,0.0,False,,,,,,,,
+2026-03-19,listings,flag,qa_outside_area,1.0,1000.0,0.1,True,,,,,,,,
+2026-03-19,listings,flag,qa_range_accommodates,0.0,1000.0,0.0,False,,,,,,,,
+2026-03-19,listings,flag,qa_range_bedrooms,0.0,1000.0,0.0,False,,,,,,,,
+2026-03-19,listings,flag,qa_range_beds,0.0,1000.0,0.0,False,,,,,,,,
+2026-03-19,listings,flag,qa_range_availability_365,0.0,1000.0,0.0,False,,,,,,,,
+2026-03-19,listings,flag,qa_range_review_scores_rating,0.0,1000.0,0.0,False,,,,,,,,
+2026-03-19,listings,flag,qa_any_issue,1.0,1000.0,0.1,True,,,,,,,,
+2026-03-19,listings,row_count,so_dong_qua_qa,,,,,so_dong,dòng,1000.0,1000.0,0.0,,,
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.83,4.83,0.0,Agincourt North,1.0,1.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.94,4.94,0.0,Agincourt South-Malvern West,3.0,3.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.975,4.975,0.0,Alderwood,2.0,2.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.864878048780488,4.864878048780488,0.0,Annex,41.0,41.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.883333333333333,4.883333333333333,0.0,Banbury-Don Mills,3.0,3.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.69,4.69,0.0,Bathurst Manor,4.0,4.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.864761904761904,4.864761904761904,0.0,Bay Street Corridor,21.0,21.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.912857142857143,4.912857142857143,0.0,Bayview Village,7.0,7.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.863333333333333,4.863333333333333,0.0,Bayview Woods-Steeles,3.0,3.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.915,4.915,0.0,Bedford Park-Nortown,2.0,2.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.896666666666667,4.896666666666667,0.0,Beechborough-Greenbrook,3.0,3.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.86375,4.86375,0.0,Birchcliffe-Cliffside,8.0,8.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.14,4.14,0.0,Black Creek,1.0,1.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.81,4.81,0.0,Briar Hill-Belgravia,1.0,1.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.885,4.885,0.0,Bridle Path-Sunnybrook-York Mills,2.0,2.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.8675,4.8675,0.0,Brookhaven-Amesbury,4.0,4.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.825555555555556,4.825555555555556,0.0,Cabbagetown-South St.James Town,9.0,9.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.78,4.78,0.0,Caledonia-Fairbank,4.0,4.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.895,4.895,0.0,Casa Loma,2.0,2.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.916666666666667,4.916666666666667,0.0,Centennial Scarborough,3.0,3.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.713636363636364,4.713636363636364,0.0,Church-Yonge Corridor,22.0,22.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.828333333333333,4.828333333333333,0.0,Clairlea-Birchmount,6.0,6.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.733333333333333,4.733333333333333,0.0,Clanton Park,3.0,3.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Cliffcrest,2.0,2.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.93,4.93,0.0,Corso Italia-Davenport,9.0,9.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.865,4.865,0.0,Danforth,2.0,2.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.76,4.76,0.0,Danforth East York,1.0,1.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.628,4.628,0.0,Don Valley Village,5.0,5.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.857575757575758,4.857575757575758,0.0,Dovercourt-Wallace Emerson-Junction,33.0,33.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.638,4.638,0.0,Downsview-Roding-CFB,5.0,5.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.767777777777777,4.7524999999999995,-0.015277777777777501,Dufferin Grove,9.0,8.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.82923076923077,4.82923076923077,0.0,East End-Danforth,13.0,13.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.94,4.94,0.0,Eglinton East,1.0,1.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.92,4.92,0.0,Elms-Old Rexdale,1.0,1.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.878,4.878,0.0,Englemount-Lawrence,5.0,5.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.865,4.865,0.0,Eringate-Centennial-West Deane,2.0,2.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Etobicoke West Mall,1.0,1.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.843333333333334,4.843333333333334,0.0,Flemingdon Park,3.0,3.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,3.99,3.99,0.0,Forest Hill South,2.0,2.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.890000000000001,4.890000000000001,0.0,Glenfield-Jane Heights,2.0,2.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.868333333333333,4.868333333333333,0.0,Greenwood-Coxwell,6.0,6.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.855,4.855,0.0,Guildwood,2.0,2.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Henry Farm,2.0,2.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.825,4.825,0.0,High Park North,8.0,8.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.944545454545454,4.944545454545454,0.0,High Park-Swansea,11.0,11.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.675,4.675,0.0,Highland Creek,4.0,4.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.855,4.855,0.0,Hillcrest Village,2.0,2.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.67,4.67,0.0,Humbermede,1.0,1.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.7625,4.7625,0.0,Humewood-Cedarvale,4.0,4.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.8053333333333335,4.8053333333333335,0.0,Islington-City Centre West,15.0,15.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.749090909090909,4.749090909090909,0.0,Junction Area,11.0,11.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.87,4.87,0.0,Keelesdale-Eglinton West,3.0,3.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.71,4.71,0.0,Kennedy Park,1.0,1.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.70952380952381,4.70952380952381,0.0,Kensington-Chinatown,21.0,21.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.704285714285715,4.704285714285715,0.0,Kingsview Village-The Westway,7.0,7.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Kingsway South,1.0,1.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.657500000000001,4.657500000000001,0.0,L'Amoreaux,4.0,4.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.883333333333334,4.883333333333334,0.0,Lambton Baby Point,3.0,3.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.831666666666667,4.831666666666667,0.0,Lansing-Westgate,6.0,6.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Lawrence Park North,1.0,1.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.823333333333333,4.823333333333333,0.0,Lawrence Park South,9.0,9.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.851999999999999,4.851999999999999,0.0,Leaside-Bennington,5.0,5.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.785263157894737,4.785263157894737,0.0,Little Portugal,19.0,19.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.888571428571429,4.888571428571429,0.0,Long Branch,7.0,7.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.87,4.87,0.0,Markland Wood,1.0,1.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.8100000000000005,4.8100000000000005,0.0,Milliken,2.0,2.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.88,4.88,0.0,Mimico (includes Humber Bay Shores),7.0,7.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.814642857142857,4.814642857142857,0.0,Moss Park,28.0,28.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.875,4.875,0.0,Mount Dennis,2.0,2.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.77,4.77,0.0,Mount Olive-Silverstone-Jamestown,1.0,1.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.5525,4.5525,0.0,Mount Pleasant East,4.0,4.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.913,4.913,0.0,Mount Pleasant West,10.0,10.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.915,4.915,0.0,New Toronto,2.0,2.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.835714285714286,4.835714285714286,0.0,Newtonbrook East,7.0,7.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Newtonbrook West,4.0,4.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.871621621621622,4.871621621621622,0.0,Niagara,37.0,37.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.797142857142857,4.797142857142857,0.0,North Riverdale,7.0,7.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.698,4.698,0.0,North St.James Town,5.0,5.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.77,4.77,0.0,O'Connor-Parkview,3.0,3.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.95,4.95,0.0,Oakridge,3.0,3.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.880000000000001,4.880000000000001,0.0,Oakwood Village,2.0,2.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.89,4.89,0.0,Old East York,6.0,6.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.7945,4.7945,0.0,Palmerston-Little Italy,20.0,20.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.8133333333333335,4.8133333333333335,0.0,Parkwoods-Donalda,6.0,6.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.9350000000000005,4.9350000000000005,0.0,Playter Estates-Danforth,2.0,2.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.734999999999999,4.734999999999999,0.0,Pleasant View,2.0,2.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Regent Park,2.0,2.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.896666666666667,4.896666666666667,0.0,Rexdale-Kipling,3.0,3.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.866,4.866,0.0,Rockcliffe-Smythe,5.0,5.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.877142857142857,4.877142857142857,0.0,Roncesvalles,7.0,7.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.883333333333334,4.883333333333334,0.0,Rosedale-Moore Park,3.0,3.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.883333333333334,4.883333333333334,0.0,Runnymede-Bloor West Village,3.0,3.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.566666666666666,4.566666666666666,0.0,South Parkdale,9.0,9.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.881153846153846,4.881153846153846,0.0,South Riverdale,26.0,26.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.89,4.89,0.0,St.Andrew-Windfields,1.0,1.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.825,4.825,0.0,Steeles,4.0,4.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.945714285714286,4.945714285714286,0.0,Stonegate-Queensway,7.0,7.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.84,4.84,0.0,Tam O'Shanter-Sullivan,2.0,2.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.885,4.885,0.0,Taylor-Massey,2.0,2.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.901052631578947,4.901052631578947,0.0,The Beaches,19.0,19.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.9399999999999995,4.9399999999999995,0.0,Thistletown-Beaumond Heights,2.0,2.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Thorncliffe Park,1.0,1.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.852857142857142,4.852857142857142,0.0,Trinity-Bellwoods,21.0,21.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.73,4.73,0.0,University,3.0,3.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.88,4.88,0.0,Victoria Village,1.0,1.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.831116279069768,4.831116279069768,0.0,Waterfront Communities-The Island,215.0,215.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.6,4.6,0.0,West Hill,1.0,1.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.868,4.868,0.0,West Humber-Clairville,5.0,5.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.946666666666666,4.946666666666666,0.0,Westminster-Branson,3.0,3.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Weston,1.0,1.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.814,4.814,0.0,Weston-Pellam Park,5.0,5.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.95,4.95,0.0,Wexford/Maryvale,4.0,4.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.938421052631579,4.938421052631579,0.0,Willowdale East,19.0,19.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.604,4.604,0.0,Willowdale West,5.0,5.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.88,4.88,0.0,Willowridge-Martingrove-Richview,2.0,2.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.835,4.835,0.0,Woburn,2.0,2.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.912,4.912,0.0,Woodbine Corridor,5.0,5.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.866666666666667,4.866666666666667,0.0,Woodbine-Lumsden,3.0,3.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.9628571428571435,4.9628571428571435,0.0,Wychwood,7.0,7.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.975,4.975,0.0,Yonge-Eglinton,2.0,2.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.83,4.83,0.0,Yonge-St.Clair,2.0,2.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.5875,4.5875,0.0,York University Heights,4.0,4.0
+2026-03-19,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.88,4.88,0.0,Yorkdale-Glen Park,4.0,4.0
+2026-03-19,calendar,flag,qa_key_missing,0.0,365000.0,0.0,False,,,,,,,,
+2026-03-19,calendar,flag,qa_duplicate_key,0.0,365000.0,0.0,False,,,,,,,,
+2026-03-19,calendar,flag,qa_snapshot_mismatch,0.0,365000.0,0.0,False,,,,,,,,
+2026-03-19,calendar,flag,qa_empty_listing_id,0.0,365000.0,0.0,False,,,,,,,,
+2026-03-19,calendar,flag,qa_empty_date,0.0,365000.0,0.0,False,,,,,,,,
+2026-03-19,calendar,flag,qa_empty_available,0.0,365000.0,0.0,False,,,,,,,,
+2026-03-19,calendar,flag,qa_bad_date,0.0,365000.0,0.0,False,,,,,,,,
+2026-03-19,calendar,flag,qa_date_out_of_window,0.0,365000.0,0.0,False,,,,,,,,
+2026-03-19,calendar,flag,qa_bad_available,0.0,365000.0,0.0,False,,,,,,,,
+2026-03-19,calendar,flag,qa_listing_days_odd,0.0,365000.0,0.0,False,,,,,,,,
+2026-03-19,calendar,flag,qa_calendar_min_missing,0.0,365000.0,0.0,False,,,,,,,,
+2026-03-19,calendar,flag,qa_calendar_min_parse_error,0.0,365000.0,0.0,False,,,,,,,,
+2026-03-19,calendar,flag,qa_calendar_min_invalid,0.0,365000.0,0.0,False,,,,,,,,
+2026-03-19,calendar,flag,qa_calendar_max_missing,0.0,365000.0,0.0,False,,,,,,,,
+2026-03-19,calendar,flag,qa_calendar_max_parse_error,0.0,365000.0,0.0,False,,,,,,,,
+2026-03-19,calendar,flag,qa_calendar_max_invalid,0.0,365000.0,0.0,False,,,,,,,,
+2026-03-19,calendar,flag,qa_calendar_min_gt_max,0.0,365000.0,0.0,False,,,,,,,,
+2026-03-19,calendar,flag,qa_listing_not_in_snapshot,0.0,365000.0,0.0,False,,,,,,,,
+2026-03-19,calendar,flag,qa_any_issue,0.0,365000.0,0.0,False,,,,,,,,
+2026-03-19,calendar,row_count,so_dong_qua_qa,,,,,so_dong,dòng,365000.0,365000.0,0.0,,,
+2026-03-19,reviews,flag,qa_key_missing,0.0,5000.0,0.0,False,,,,,,,,
+2026-03-19,reviews,flag,qa_duplicate_key,0.0,5000.0,0.0,False,,,,,,,,
+2026-03-19,reviews,flag,qa_snapshot_mismatch,0.0,5000.0,0.0,False,,,,,,,,
+2026-03-19,reviews,flag,qa_empty_id,0.0,5000.0,0.0,False,,,,,,,,
+2026-03-19,reviews,flag,qa_empty_listing_id,0.0,5000.0,0.0,False,,,,,,,,
+2026-03-19,reviews,flag,qa_empty_date,0.0,5000.0,0.0,False,,,,,,,,
+2026-03-19,reviews,flag,qa_empty_comments,0.0,5000.0,0.0,False,,,,,,,,
+2026-03-19,reviews,flag,qa_bad_date,0.0,5000.0,0.0,False,,,,,,,,
+2026-03-19,reviews,flag,qa_review_after_snapshot,0.0,5000.0,0.0,False,,,,,,,,
+2026-03-19,reviews,flag,qa_review_too_old,0.0,5000.0,0.0,False,,,,,,,,
+2026-03-19,reviews,flag,qa_comment_empty,0.0,5000.0,0.0,False,,,,,,,,
+2026-03-19,reviews,flag,qa_comment_short,0.0,5000.0,0.0,False,,,,,,,,
+2026-03-19,reviews,flag,qa_comment_no_letters,0.0,5000.0,0.0,False,,,,,,,,
+2026-03-19,reviews,flag,qa_comment_automated,0.0,5000.0,0.0,False,,,,,,,,
+2026-03-19,reviews,flag,qa_listing_not_in_snapshot,0.0,5000.0,0.0,False,,,,,,,,
+2026-03-19,reviews,flag,qa_review_not_assigned,0.0,5000.0,0.0,False,,,,,,,,
+2026-03-19,reviews,flag,qa_review_listing_mismatch,0.0,5000.0,0.0,False,,,,,,,,
+2026-03-19,reviews,flag,qa_llm_sample_invalid,0.0,5000.0,0.0,False,,,,,,,,
+2026-03-19,reviews,flag,qa_llm_sample_mismatch,0.0,5000.0,0.0,False,,,,,,,,
+2026-03-19,reviews,flag,qa_manual_sample_invalid,0.0,5000.0,0.0,False,,,,,,,,
+2026-03-19,reviews,flag,qa_manual_sample_mismatch,0.0,5000.0,0.0,False,,,,,,,,
+2026-03-19,reviews,fix,fix_comment_newline,39.0,5000.0,0.78,,,,,,,,,
+2026-03-19,reviews,fix,fix_comment_html,916.0,5000.0,18.32,,,,,,,,,
+2026-03-19,reviews,flag,qa_any_issue,0.0,5000.0,0.0,False,,,,,,,,
+2026-03-19,reviews,row_count,so_dong_qua_qa,,,,,so_dong,dòng,5000.0,5000.0,0.0,,,
+2026-06-15,listings,flag,qa_key_missing,0.0,1000.0,0.0,False,,,,,,,,
+2026-06-15,listings,flag,qa_duplicate_key,0.0,1000.0,0.0,False,,,,,,,,
+2026-06-15,listings,flag,qa_snapshot_mismatch,0.0,1000.0,0.0,False,,,,,,,,
+2026-06-15,listings,flag,qa_empty_id,0.0,1000.0,0.0,False,,,,,,,,
+2026-06-15,listings,flag,qa_empty_price,20.0,1000.0,2.0,True,,,,,,,,
+2026-06-15,listings,flag,qa_empty_neighbourhood_cleansed,0.0,1000.0,0.0,False,,,,,,,,
+2026-06-15,listings,flag,qa_empty_analysis_area,0.0,1000.0,0.0,False,,,,,,,,
+2026-06-15,listings,flag,qa_empty_latitude,0.0,1000.0,0.0,False,,,,,,,,
+2026-06-15,listings,flag,qa_empty_longitude,0.0,1000.0,0.0,False,,,,,,,,
+2026-06-15,listings,flag,qa_price_missing,20.0,1000.0,2.0,True,,,,,,,,
+2026-06-15,listings,flag,qa_price_parse_error,0.0,1000.0,0.0,False,,,,,,,,
+2026-06-15,listings,flag,qa_price_non_positive,0.0,1000.0,0.0,False,,,,,,,,
+2026-06-15,listings,flag,qa_price_too_low,11.0,1000.0,1.1,True,,,,,,,,
+2026-06-15,listings,flag,qa_price_too_high,10.0,1000.0,1.0,True,,,,,,,,
+2026-06-15,listings,flag,qa_price_invalid,20.0,1000.0,2.0,True,,,,,,,,
+2026-06-15,listings,flag,qa_min_nights_missing,0.0,1000.0,0.0,False,,,,,,,,
+2026-06-15,listings,flag,qa_min_nights_parse_error,0.0,1000.0,0.0,False,,,,,,,,
+2026-06-15,listings,flag,qa_min_nights_bad_domain,0.0,1000.0,0.0,False,,,,,,,,
+2026-06-15,listings,flag,qa_min_nights_invalid,0.0,1000.0,0.0,False,,,,,,,,
+2026-06-15,listings,flag,qa_min_nights_too_high,0.0,1000.0,0.0,False,,,,,,,,
+2026-06-15,listings,flag,qa_bad_latitude,0.0,1000.0,0.0,False,,,,,,,,
+2026-06-15,listings,flag,qa_bad_longitude,0.0,1000.0,0.0,False,,,,,,,,
+2026-06-15,listings,flag,qa_area_unknown,0.0,1000.0,0.0,False,,,,,,,,
+2026-06-15,listings,flag,qa_area_check_unavailable,0.0,1000.0,0.0,False,,,,,,,,
+2026-06-15,listings,flag,qa_outside_area,0.0,1000.0,0.0,False,,,,,,,,
+2026-06-15,listings,flag,qa_range_accommodates,0.0,1000.0,0.0,False,,,,,,,,
+2026-06-15,listings,flag,qa_range_bedrooms,0.0,1000.0,0.0,False,,,,,,,,
+2026-06-15,listings,flag,qa_range_beds,0.0,1000.0,0.0,False,,,,,,,,
+2026-06-15,listings,flag,qa_range_availability_365,0.0,1000.0,0.0,False,,,,,,,,
+2026-06-15,listings,flag,qa_range_review_scores_rating,0.0,1000.0,0.0,False,,,,,,,,
+2026-06-15,listings,flag,qa_any_issue,41.0,1000.0,4.1,True,,,,,,,,
+2026-06-15,listings,row_count,so_dong_qua_qa,,,,,so_dong,dòng,1000.0,1000.0,0.0,,,
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.83,4.83,0.0,Agincourt North,1.0,1.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.94,4.94,0.0,Agincourt South-Malvern West,3.0,3.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.975,4.975,0.0,Alderwood,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.864146341463415,4.864146341463415,0.0,Annex,41.0,41.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.903333333333333,4.903333333333333,0.0,Banbury-Don Mills,3.0,3.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.7725,4.7725,0.0,Bathurst Manor,4.0,4.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.846666666666667,4.846666666666667,0.0,Bay Street Corridor,21.0,21.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.92,4.92,0.0,Bayview Village,7.0,7.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.863333333333333,4.863333333333333,0.0,Bayview Woods-Steeles,3.0,3.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.915,4.915,0.0,Bedford Park-Nortown,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.906666666666666,4.906666666666666,0.0,Beechborough-Greenbrook,3.0,3.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.87,4.87,0.0,Birchcliffe-Cliffside,8.0,8.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.14,4.14,0.0,Black Creek,1.0,1.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.81,4.81,0.0,Briar Hill-Belgravia,1.0,1.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.885,4.885,0.0,Bridle Path-Sunnybrook-York Mills,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.8675,4.8675,0.0,Brookhaven-Amesbury,4.0,4.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.764444444444445,4.764444444444445,0.0,Cabbagetown-South St.James Town,9.0,9.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.78,4.78,0.0,Caledonia-Fairbank,4.0,4.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.895,4.895,0.0,Casa Loma,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.926666666666667,4.926666666666667,0.0,Centennial Scarborough,3.0,3.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.693636363636364,4.693636363636364,0.0,Church-Yonge Corridor,22.0,22.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.841666666666667,4.841666666666667,0.0,Clairlea-Birchmount,6.0,6.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.733333333333333,4.733333333333333,0.0,Clanton Park,3.0,3.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Cliffcrest,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.931111111111111,4.931111111111111,0.0,Corso Italia-Davenport,9.0,9.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.87,4.87,0.0,Danforth,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.79,4.79,0.0,Danforth East York,1.0,1.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.648,4.648,0.0,Don Valley Village,5.0,5.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.863823529411765,4.863823529411765,0.0,Dovercourt-Wallace Emerson-Junction,34.0,34.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.642,4.642,0.0,Downsview-Roding-CFB,5.0,5.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.7524999999999995,4.7524999999999995,0.0,Dufferin Grove,8.0,8.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.820769230769231,4.820769230769231,0.0,East End-Danforth,13.0,13.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.94,4.94,0.0,Eglinton East,1.0,1.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.91,4.91,0.0,Elms-Old Rexdale,1.0,1.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.792,4.792,0.0,Englemount-Lawrence,5.0,5.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.625,4.625,0.0,Eringate-Centennial-West Deane,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Etobicoke West Mall,1.0,1.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.853333333333333,4.853333333333333,0.0,Flemingdon Park,3.0,3.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,3.99,3.99,0.0,Forest Hill South,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.9,4.9,0.0,Glenfield-Jane Heights,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.861666666666667,4.861666666666667,0.0,Greenwood-Coxwell,6.0,6.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.85,4.85,0.0,Guildwood,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.925,4.925,0.0,Henry Farm,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.8375,4.8375,0.0,High Park North,8.0,8.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.944545454545454,4.944545454545454,0.0,High Park-Swansea,11.0,11.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.6575,4.6575,0.0,Highland Creek,4.0,4.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.875,4.875,0.0,Hillcrest Village,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.67,4.67,0.0,Humbermede,1.0,1.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.755,4.755,0.0,Humewood-Cedarvale,4.0,4.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.806,4.806,0.0,Islington-City Centre West,15.0,15.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.792727272727273,4.792727272727273,0.0,Junction Area,11.0,11.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.87,4.87,0.0,Keelesdale-Eglinton West,3.0,3.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.71,4.71,0.0,Kennedy Park,1.0,1.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.7280952380952375,4.7280952380952375,0.0,Kensington-Chinatown,21.0,21.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.7,4.7,0.0,Kingsview Village-The Westway,7.0,7.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Kingsway South,1.0,1.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.6625,4.6625,0.0,L'Amoreaux,4.0,4.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.883333333333334,4.883333333333334,0.0,Lambton Baby Point,3.0,3.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.836666666666667,4.836666666666667,0.0,Lansing-Westgate,6.0,6.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Lawrence Park North,1.0,1.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.823333333333333,4.823333333333333,0.0,Lawrence Park South,9.0,9.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.882,4.882,0.0,Leaside-Bennington,5.0,5.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.796315789473684,4.796315789473684,0.0,Little Portugal,19.0,19.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.898571428571429,4.898571428571429,0.0,Long Branch,7.0,7.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.87,4.87,0.0,Markland Wood,1.0,1.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.8149999999999995,4.8149999999999995,0.0,Milliken,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.855714285714286,4.855714285714286,0.0,Mimico (includes Humber Bay Shores),7.0,7.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.817857142857143,4.817857142857143,0.0,Moss Park,28.0,28.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.875,4.875,0.0,Mount Dennis,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.77,4.77,0.0,Mount Olive-Silverstone-Jamestown,1.0,1.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.5525,4.5525,0.0,Mount Pleasant East,4.0,4.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.901999999999999,4.901999999999999,0.0,Mount Pleasant West,10.0,10.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.925000000000001,4.925000000000001,0.0,New Toronto,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.8428571428571425,4.8428571428571425,0.0,Newtonbrook East,7.0,7.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Newtonbrook West,4.0,4.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.875675675675676,4.875675675675676,0.0,Niagara,37.0,37.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.792857142857143,4.792857142857143,0.0,North Riverdale,7.0,7.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.698,4.698,0.0,North St.James Town,5.0,5.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.77,4.77,0.0,O'Connor-Parkview,3.0,3.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.95,4.95,0.0,Oakridge,3.0,3.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.875,4.875,0.0,Oakwood Village,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.8933333333333335,4.8933333333333335,0.0,Old East York,6.0,6.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.7955,4.7955,0.0,Palmerston-Little Italy,20.0,20.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.8116666666666665,4.8116666666666665,0.0,Parkwoods-Donalda,6.0,6.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.9399999999999995,4.9399999999999995,0.0,Playter Estates-Danforth,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.734999999999999,4.734999999999999,0.0,Pleasant View,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Regent Park,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.896666666666667,4.896666666666667,0.0,Rexdale-Kipling,3.0,3.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.864,4.864,0.0,Rockcliffe-Smythe,5.0,5.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.877142857142857,4.877142857142857,0.0,Roncesvalles,7.0,7.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.683333333333334,4.683333333333334,0.0,Rosedale-Moore Park,3.0,3.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.883333333333334,4.883333333333334,0.0,Runnymede-Bloor West Village,3.0,3.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.5344444444444445,4.5344444444444445,0.0,South Parkdale,9.0,9.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.865769230769231,4.865769230769231,0.0,South Riverdale,26.0,26.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.89,4.89,0.0,St.Andrew-Windfields,1.0,1.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.8175,4.8175,0.0,Steeles,4.0,4.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.934285714285714,4.934285714285714,0.0,Stonegate-Queensway,7.0,7.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.84,4.84,0.0,Tam O'Shanter-Sullivan,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.8149999999999995,4.8149999999999995,0.0,Taylor-Massey,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.8999999999999995,4.8999999999999995,0.0,The Beaches,19.0,19.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.9350000000000005,4.9350000000000005,0.0,Thistletown-Beaumond Heights,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Thorncliffe Park,1.0,1.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.850952380952381,4.850952380952381,0.0,Trinity-Bellwoods,21.0,21.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.736666666666667,4.736666666666667,0.0,University,3.0,3.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.88,4.88,0.0,Victoria Village,1.0,1.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.829116279069767,4.829116279069767,0.0,Waterfront Communities-The Island,215.0,215.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.6,4.6,0.0,West Hill,1.0,1.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.742,4.742,0.0,West Humber-Clairville,5.0,5.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.946666666666666,4.946666666666666,0.0,Westminster-Branson,3.0,3.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,5.0,5.0,0.0,Weston,1.0,1.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.814,4.814,0.0,Weston-Pellam Park,5.0,5.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.9575,4.9575,0.0,Wexford/Maryvale,4.0,4.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.873157894736842,4.873157894736842,0.0,Willowdale East,19.0,19.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.654,4.654,0.0,Willowdale West,5.0,5.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.88,4.88,0.0,Willowridge-Martingrove-Richview,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.835,4.835,0.0,Woburn,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.914,4.914,0.0,Woodbine Corridor,5.0,5.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.866666666666667,4.866666666666667,0.0,Woodbine-Lumsden,3.0,3.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.961428571428571,4.961428571428571,0.0,Wychwood,7.0,7.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.925000000000001,4.925000000000001,0.0,Yonge-Eglinton,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.85,4.85,0.0,Yonge-St.Clair,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.5875,4.5875,0.0,York University Heights,4.0,4.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,avg_review_score,điểm,4.87,4.87,0.0,Yorkdale-Glen Park,4.0,4.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,33.19,33.19,0.0,Agincourt North,1.0,1.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,38.64,38.64,0.0,Agincourt South-Malvern West,3.0,3.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,350.48,350.48,0.0,Alderwood,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,262.36,262.36,0.0,Annex,41.0,41.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,202.0,202.0,0.0,Banbury-Don Mills,3.0,3.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,111.675,111.675,0.0,Bathurst Manor,4.0,4.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,384.5,384.5,0.0,Bay Street Corridor,21.0,21.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,571.0,571.0,0.0,Bayview Village,7.0,7.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,98.18,98.18,0.0,Bayview Woods-Steeles,3.0,3.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,153.96,153.96,0.0,Bedford Park-Nortown,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,100.74,100.74,0.0,Beechborough-Greenbrook,3.0,3.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,111.04,111.04,0.0,Birchcliffe-Cliffside,9.0,9.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,213.54,213.54,0.0,Black Creek,1.0,1.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,278.4,278.4,0.0,Briar Hill-Belgravia,1.0,1.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,481.19,481.19,0.0,Bridle Path-Sunnybrook-York Mills,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,96.715,96.715,0.0,Brookhaven-Amesbury,4.0,4.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,163.48,163.48,0.0,Cabbagetown-South St.James Town,9.0,9.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,45.095,45.095,0.0,Caledonia-Fairbank,4.0,4.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,164.93,164.93,0.0,Casa Loma,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,182.38,182.38,0.0,Centennial Scarborough,4.0,4.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,239.945,239.945,0.0,Church-Yonge Corridor,22.0,22.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,109.29,109.29,0.0,Clairlea-Birchmount,5.0,5.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,63.42,63.42,0.0,Clanton Park,3.0,3.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,104.11,104.11,0.0,Cliffcrest,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,96.86,96.86,0.0,Corso Italia-Davenport,9.0,9.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,77.095,77.095,0.0,Danforth,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,240.0,240.0,0.0,Danforth East York,1.0,1.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,191.62,191.62,0.0,Don Valley Village,5.0,5.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,127.36,127.36,0.0,Dovercourt-Wallace Emerson-Junction,33.0,33.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,228.0,228.0,0.0,Downsview-Roding-CFB,5.0,5.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,136.155,136.155,0.0,Dufferin Grove,8.0,8.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,147.70999999999998,147.70999999999998,0.0,East End-Danforth,12.0,12.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,314.0,314.0,0.0,Eglinton East,1.0,1.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,268.0,268.0,0.0,Elms-Old Rexdale,1.0,1.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,157.54,157.54,0.0,Englemount-Lawrence,5.0,5.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,58.34,58.34,0.0,Eringate-Centennial-West Deane,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,319.69,319.69,0.0,Etobicoke West Mall,1.0,1.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,128.3,128.3,0.0,Flemingdon Park,3.0,3.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,252.07999999999998,252.07999999999998,0.0,Forest Hill South,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,71.125,71.125,0.0,Glenfield-Jane Heights,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,162.5,162.5,0.0,Greenwood-Coxwell,6.0,6.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,204.405,204.405,0.0,Guildwood,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,171.06,171.06,0.0,Henry Farm,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,197.535,197.535,0.0,High Park North,8.0,8.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,144.01,144.01,0.0,High Park-Swansea,11.0,11.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,128.155,128.155,0.0,Highland Creek,4.0,4.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,266.86,266.86,0.0,Hillcrest Village,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,169.89,169.89,0.0,Humbermede,1.0,1.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,95.37,95.37,0.0,Humewood-Cedarvale,4.0,4.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,179.375,179.375,0.0,Islington-City Centre West,16.0,16.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,180.39,180.39,0.0,Junction Area,11.0,11.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,194.0,194.0,0.0,Keelesdale-Eglinton West,3.0,3.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,102.75,102.75,0.0,Kennedy Park,1.0,1.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,178.58999999999997,178.58999999999997,0.0,Kensington-Chinatown,22.0,22.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,112.095,112.095,0.0,Kingsview Village-The Westway,6.0,6.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,113.0,113.0,0.0,Kingsway South,1.0,1.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,106.96,106.96,0.0,L'Amoreaux,4.0,4.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,228.24,228.24,0.0,Lambton Baby Point,3.0,3.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,246.315,246.315,0.0,Lansing-Westgate,6.0,6.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,112.59,112.59,0.0,Lawrence Park North,1.0,1.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,157.04,157.04,0.0,Lawrence Park South,9.0,9.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,135.47,135.47,0.0,Leaside-Bennington,5.0,5.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,218.34,218.34,0.0,Little Portugal,20.0,20.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,93.83,93.83,0.0,Long Branch,7.0,7.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,175.5,175.5,0.0,Markland Wood,1.0,1.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,139.82,139.82,0.0,Milliken,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,214.93,214.93,0.0,Mimico (includes Humber Bay Shores),8.0,8.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,271.25,271.25,0.0,Moss Park,26.0,26.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,101.54,101.54,0.0,Mount Dennis,1.0,1.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,122.73,122.73,0.0,Mount Olive-Silverstone-Jamestown,1.0,1.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,251.98499999999999,251.98499999999999,0.0,Mount Pleasant East,4.0,4.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,252.52,252.52,0.0,Mount Pleasant West,11.0,11.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,319.03000000000003,319.03000000000003,0.0,New Toronto,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,187.73,187.73,0.0,Newtonbrook East,7.0,7.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,120.945,120.945,0.0,Newtonbrook West,4.0,4.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,316.24,316.24,0.0,Niagara,38.0,38.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,139.13,139.13,0.0,North Riverdale,7.0,7.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,165.93,165.93,0.0,North St.James Town,5.0,5.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,384.22,384.22,0.0,O'Connor-Parkview,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,340.0,340.0,0.0,Oakridge,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,225.94,225.94,0.0,Oakwood Village,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,369.78,369.78,0.0,Old East York,7.0,7.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,181.45,181.45,0.0,Palmerston-Little Italy,19.0,19.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,110.64,110.64,0.0,Parkwoods-Donalda,7.0,7.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,2555.195,2555.195,0.0,Playter Estates-Danforth,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,201.76,201.76,0.0,Pleasant View,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,1081.225,1081.225,0.0,Regent Park,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,132.735,132.735,0.0,Rexdale-Kipling,4.0,4.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,67.83,67.83,0.0,Rockcliffe-Smythe,6.0,6.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,152.29,152.29,0.0,Roncesvalles,7.0,7.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,428.0,428.0,0.0,Rosedale-Moore Park,3.0,3.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,261.5,261.5,0.0,Runnymede-Bloor West Village,3.0,3.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,96.1,96.1,0.0,South Parkdale,9.0,9.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,165.535,165.535,0.0,South Riverdale,24.0,24.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,44.89,44.89,0.0,St.Andrew-Windfields,1.0,1.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,129.3,129.3,0.0,Steeles,4.0,4.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,242.0,242.0,0.0,Stonegate-Queensway,7.0,7.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,258.8,258.8,0.0,Tam O'Shanter-Sullivan,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,386.63,386.63,0.0,Taylor-Massey,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,195.31,195.31,0.0,The Beaches,20.0,20.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,149.345,149.345,0.0,Thistletown-Beaumond Heights,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,125.14,125.14,0.0,Thorncliffe Park,1.0,1.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,364.325,364.325,0.0,Trinity-Bellwoods,20.0,20.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,125.53,125.53,0.0,University,3.0,3.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,124.0,124.0,0.0,Victoria Village,1.0,1.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,319.0,319.0,0.0,Waterfront Communities-The Island,219.0,219.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,41.8,41.8,0.0,West Hill,1.0,1.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,217.13,217.13,0.0,West Humber-Clairville,5.0,5.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,156.74,156.74,0.0,Westminster-Branson,3.0,3.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,55.9,55.9,0.0,Weston,1.0,1.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,114.0,114.0,0.0,Weston-Pellam Park,5.0,5.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,43.225,43.225,0.0,Wexford/Maryvale,4.0,4.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,168.64499999999998,168.64499999999998,0.0,Willowdale East,20.0,20.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,105.1,105.1,0.0,Willowdale West,5.0,5.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,291.52,291.52,0.0,Willowridge-Martingrove-Richview,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,116.14,116.14,0.0,Woburn,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,234.0,234.0,0.0,Woodbine Corridor,5.0,5.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,565.64,565.64,0.0,Woodbine-Lumsden,3.0,3.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,182.52,182.52,0.0,Wychwood,7.0,7.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,417.895,417.895,0.0,Yonge-Eglinton,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,219.83499999999998,219.83499999999998,0.0,Yonge-St.Clair,2.0,2.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,73.475,73.475,0.0,York University Heights,4.0,4.0
+2026-06-15,listings,kpi_impact,tac_dong_qa,,,,,median_price,CAD/đêm,225.72,225.72,0.0,Yorkdale-Glen Park,4.0,4.0
+2026-06-15,calendar,flag,qa_key_missing,0.0,365000.0,0.0,False,,,,,,,,
+2026-06-15,calendar,flag,qa_duplicate_key,0.0,365000.0,0.0,False,,,,,,,,
+2026-06-15,calendar,flag,qa_snapshot_mismatch,0.0,365000.0,0.0,False,,,,,,,,
+2026-06-15,calendar,flag,qa_empty_listing_id,0.0,365000.0,0.0,False,,,,,,,,
+2026-06-15,calendar,flag,qa_empty_date,0.0,365000.0,0.0,False,,,,,,,,
+2026-06-15,calendar,flag,qa_empty_available,0.0,365000.0,0.0,False,,,,,,,,
+2026-06-15,calendar,flag,qa_bad_date,0.0,365000.0,0.0,False,,,,,,,,
+2026-06-15,calendar,flag,qa_date_out_of_window,0.0,365000.0,0.0,False,,,,,,,,
+2026-06-15,calendar,flag,qa_bad_available,0.0,365000.0,0.0,False,,,,,,,,
+2026-06-15,calendar,flag,qa_listing_days_odd,0.0,365000.0,0.0,False,,,,,,,,
+2026-06-15,calendar,flag,qa_calendar_min_missing,0.0,365000.0,0.0,False,,,,,,,,
+2026-06-15,calendar,flag,qa_calendar_min_parse_error,0.0,365000.0,0.0,False,,,,,,,,
+2026-06-15,calendar,flag,qa_calendar_min_invalid,0.0,365000.0,0.0,False,,,,,,,,
+2026-06-15,calendar,flag,qa_calendar_max_missing,0.0,365000.0,0.0,False,,,,,,,,
+2026-06-15,calendar,flag,qa_calendar_max_parse_error,0.0,365000.0,0.0,False,,,,,,,,
+2026-06-15,calendar,flag,qa_calendar_max_invalid,0.0,365000.0,0.0,False,,,,,,,,
+2026-06-15,calendar,flag,qa_calendar_min_gt_max,0.0,365000.0,0.0,False,,,,,,,,
+2026-06-15,calendar,flag,qa_listing_not_in_snapshot,0.0,365000.0,0.0,False,,,,,,,,
+2026-06-15,calendar,flag,qa_any_issue,0.0,365000.0,0.0,False,,,,,,,,
+2026-06-15,calendar,row_count,so_dong_qua_qa,,,,,so_dong,dòng,365000.0,365000.0,0.0,,,
+2026-06-15,reviews,flag,qa_key_missing,0.0,5000.0,0.0,False,,,,,,,,
+2026-06-15,reviews,flag,qa_duplicate_key,0.0,5000.0,0.0,False,,,,,,,,
+2026-06-15,reviews,flag,qa_snapshot_mismatch,0.0,5000.0,0.0,False,,,,,,,,
+2026-06-15,reviews,flag,qa_empty_id,0.0,5000.0,0.0,False,,,,,,,,
+2026-06-15,reviews,flag,qa_empty_listing_id,0.0,5000.0,0.0,False,,,,,,,,
+2026-06-15,reviews,flag,qa_empty_date,0.0,5000.0,0.0,False,,,,,,,,
+2026-06-15,reviews,flag,qa_empty_comments,0.0,5000.0,0.0,False,,,,,,,,
+2026-06-15,reviews,flag,qa_bad_date,0.0,5000.0,0.0,False,,,,,,,,
+2026-06-15,reviews,flag,qa_review_after_snapshot,0.0,5000.0,0.0,False,,,,,,,,
+2026-06-15,reviews,flag,qa_review_too_old,0.0,5000.0,0.0,False,,,,,,,,
+2026-06-15,reviews,flag,qa_comment_empty,0.0,5000.0,0.0,False,,,,,,,,
+2026-06-15,reviews,flag,qa_comment_short,0.0,5000.0,0.0,False,,,,,,,,
+2026-06-15,reviews,flag,qa_comment_no_letters,0.0,5000.0,0.0,False,,,,,,,,
+2026-06-15,reviews,flag,qa_comment_automated,0.0,5000.0,0.0,False,,,,,,,,
+2026-06-15,reviews,flag,qa_listing_not_in_snapshot,0.0,5000.0,0.0,False,,,,,,,,
+2026-06-15,reviews,flag,qa_review_not_assigned,0.0,5000.0,0.0,False,,,,,,,,
+2026-06-15,reviews,flag,qa_review_listing_mismatch,0.0,5000.0,0.0,False,,,,,,,,
+2026-06-15,reviews,flag,qa_llm_sample_invalid,0.0,5000.0,0.0,False,,,,,,,,
+2026-06-15,reviews,flag,qa_llm_sample_mismatch,0.0,5000.0,0.0,False,,,,,,,,
+2026-06-15,reviews,flag,qa_manual_sample_invalid,0.0,5000.0,0.0,False,,,,,,,,
+2026-06-15,reviews,flag,qa_manual_sample_mismatch,0.0,5000.0,0.0,False,,,,,,,,
+2026-06-15,reviews,fix,fix_comment_newline,39.0,5000.0,0.78,,,,,,,,,
+2026-06-15,reviews,fix,fix_comment_html,916.0,5000.0,18.32,,,,,,,,,
+2026-06-15,reviews,flag,qa_any_issue,0.0,5000.0,0.0,False,,,,,,,,
+2026-06-15,reviews,row_count,so_dong_qua_qa,,,,,so_dong,dòng,5000.0,5000.0,0.0,,,

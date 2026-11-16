@@ -10,9 +10,9 @@ snapshots:
 
 qa:
   # Giá CAD/đêm: chỉ dùng snapshot giá được chỉ định.
-  price_min: 20
-  price_max_clip: 1560
-  price_only_price_snapshot: false
+  price_min: 30 # P1
+  price_max_clip: 1560  #P99  Chưa khẳng định <min hoặc >max sẽ là sai , tạm thời không dùng cho kpi
+  price_only_price_snapshot: true  # true : kiểm tra giá chỉ ở snapshot cuối; false: kiểm tra giá ở tất cả các snapshot
   outlier_action: flag
 
   # Áp dụng cho minimum_nights của LISTINGS trong code hiện tại.
@@ -91,6 +91,13 @@ llm:
 
   sample_size: 1000
   manual_sample_size: 100
+  cost:
+    pricing_model: gemini-3.5-flash-lite
+    pricing_tier: standard_paid
+    pricing_date: "2026-11-17"
+    pricing_source: "https://ai.google.dev/gemini-api/docs/pricing#gemini-3.5-flash-lite"
+    input_usd_per_million: 0.30
+    output_usd_per_million: 2.50
 
   aspects:
     - location
