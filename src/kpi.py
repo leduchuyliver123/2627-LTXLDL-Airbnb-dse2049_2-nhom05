@@ -63,6 +63,21 @@ def kpi_listings_calendar(config, qa_paths):
         lst = _valid_listings(paths["listings"], AREA)
         lst["id"] = lst["id"].astype("int64")
 
+        # Chỉ loại điểm đánh giá không hợp lệ khỏi KPI điểm;
+        # không loại cả listing khỏi các KPI khác.
+        rating_flag = "qa_range_review_scores_rating"
+
+        if rating_flag not in lst.columns:
+            raise ValueError(f"Thiếu cờ QA bắt buộc: {rating_flag}")
+
+        flag_text = lst[rating_flag].astype("string").str.strip().str.lower()
+
+        if not flag_text.isin(["true", "false"]).all():
+            raise ValueError(f"Cờ {rating_flag} phải có giá trị True hoặc False.")
+
+        rating = pd.to_numeric(lst["review_scores_rating"], errors="coerce")
+        lst["review_scores_rating_clean"] = rating.mask(flag_text.eq("true"))
+
         # calendar: chỉ lấy 30 ngày đầu (tính từ ngày nhỏ nhất trong file,
         # vì mốc cũ lịch bắt đầu đúng ngày chụp, mốc mới thì ngày sau)
         cal = pd.read_csv(paths["calendar"], usecols=lambda c: c in ["listing_id", "date", "available"] + CALENDAR_BAD)
@@ -86,7 +101,7 @@ def kpi_listings_calendar(config, qa_paths):
             "pct_min_nights_28plus": g["minimum_nights_clean"].apply(
                 lambda s: s.dropna().ge(LONG_STAY).mean() * 100 if s.notna().any() else float("nan")),
             "median_minimum_nights": g["minimum_nights_clean"].median(),
-            "avg_review_score": g["review_scores_rating"].mean(),
+            "avg_review_score": g["review_scores_rating_clean"].mean(),
         }).join(pct_av)
         out.insert(0, "snapshot_date", snapshot)
         rows.append(out.reset_index())

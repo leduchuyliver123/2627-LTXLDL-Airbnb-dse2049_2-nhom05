@@ -17,6 +17,7 @@ import html
 from pathlib import Path
 from src.download import load_assignment
 import pandas as pd
+from src.kpi import LISTING_BAD, _bad
 
 # Giá trị mặc định (dùng khi toronto.yaml thiếu mục nào đó)
 DEFAULTS = {
@@ -164,7 +165,10 @@ def load_areas(config):
 def qa_listings(df, qa, snapshot, config, areas):
     # --- Sửa văn bản ở MỌI cột (name, description... hay có xuống dòng và <br/>) ---
 
-    # Giá chỉ kiểm tra ở mốc cuối; các mốc trước giá thiếu là bình thường nên không tính là lỗi
+    # QA giá theo cấu hình:
+    # - false: kiểm tra giá ở tất cả các snapshot để mô tả dữ liệu nguồn.
+    # - true: chỉ kiểm tra giá ở snapshot được chọn cho KPI giá.
+    # KPI giá của nhóm chỉ dùng snapshot cuối theo hướng dẫn phân công.
     with_price = use_price(qa, snapshot, config)
     required = [c for c in qa["required_columns"]["listings"] if with_price or c != "price"]
     flag_empty(df, required)
@@ -414,7 +418,114 @@ def sample_checks(df, snapshot, assigned):
             rows.append({"snapshot": snapshot, "table": "reviews", "check": f"{column}_{name}", "expected": "0", "actual": str(count), "passed": count == 0})
 
     return rows
+def bao_cao_tac_dong_kpi(df, snapshot, config):
+    """
+    Tính tác động trước/sau QA cho KPI theo neighbourhood.
 
+    - avg_review_score: tính ở các snapshot.
+    - median_price: chỉ tính ở snapshot giá.
+    - Trước: dùng giá trị gốc đã chuyển sang số, chưa áp dụng cờ QA.
+    - Sau: dùng bộ lọc và cột hợp lệ theo KPI hiện tại.
+
+    df là bảng listings đã được gắn cờ QA nhưng vẫn giữ các cột gốc.
+    """
+    area_col = config.get("kpi", {}).get("area_col", "neighbourhood_cleansed")
+
+    required = {
+        area_col,
+        "review_scores_rating",
+        "qa_range_review_scores_rating",
+    }
+
+    if snapshot == price_snapshot(config):
+        required.update({"price_num", "price_clean", "qa_price_invalid"})
+
+    missing = required - set(df.columns)
+
+    if missing:
+        raise ValueError(
+            f"{snapshot}: không thể tính tác động KPI vì thiếu cột {sorted(missing)}"
+        )
+
+    # Dùng cùng bộ lọc listing với src/kpi.py.
+    listing_hop_le = ~_bad(df, LISTING_BAD)
+
+    # Không tính nhóm không có tên khu vực.
+    area = df[area_col].astype("string").str.strip().replace("", pd.NA)
+
+    rows = []
+
+    def them_kpi(metric, before, after, phep_tinh, unit):
+        """Tổng hợp một KPI trước/sau theo từng khu vực."""
+        bang = pd.DataFrame({
+            "area": area,
+            "before": before,
+            "after": after,
+        })
+
+        ket_qua = bang.groupby("area").agg(
+            before_n=("before", "count"),
+            after_n=("after", "count"),
+            before_value=("before", phep_tinh),
+            after_value=("after", phep_tinh),
+        )
+
+        for khu, dong in ket_qua.iterrows():
+            before_value = dong["before_value"]
+            after_value = dong["after_value"]
+
+            delta = None
+
+            if pd.notna(before_value) and pd.notna(after_value):
+                delta = after_value - before_value
+
+            rows.append({
+                "snapshot": snapshot,
+                "table": "listings",
+                "record_type": "kpi_impact",
+                "rule": "tac_dong_qa",
+                "metric": metric,
+                "area": khu,
+                "unit": unit,
+                "before_n": int(dong["before_n"]),
+                "after_n": int(dong["after_n"]),
+                "before_value": before_value,
+                "after_value": after_value,
+                "delta": delta,
+            })
+
+    # 1. Điểm đánh giá trung bình theo khu vực.
+    diem_truoc = pd.to_numeric(df["review_scores_rating"], errors="coerce")
+    diem_truoc = diem_truoc.replace([float("inf"), -float("inf")], float("nan"))
+
+    diem_hop_le = listing_hop_le & ~df["qa_range_review_scores_rating"]
+    diem_sau = diem_truoc.where(diem_hop_le)
+
+    them_kpi(
+        "avg_review_score",
+        diem_truoc,
+        diem_sau,
+        "mean",
+        "điểm",
+    )
+
+    # 2. Giá trung vị chỉ tính tại snapshot giá.
+    if snapshot == price_snapshot(config):
+        gia_truoc = pd.to_numeric(df["price_num"], errors="coerce")
+        gia_sach = pd.to_numeric(df["price_clean"], errors="coerce")
+
+        gia_hop_le = listing_hop_le & ~df["qa_price_invalid"]
+        gia_sau = gia_sach.where(gia_hop_le)
+
+        them_kpi(
+            "median_price",
+            gia_truoc,
+            gia_sau,
+            "median",
+            f'{config["currency"]}/đêm',
+        )
+
+    return rows
 QA_FUNCS = {"listings": qa_listings, "calendar": qa_calendar, "reviews": qa_reviews}
 
 # ------------------------------------------------------------------
@@ -455,10 +566,14 @@ def run_qa(config, filtered):
 
     def add_summary(snapshot, table, rule, n_true, total):
         summary.append({
-            "snapshot": snapshot, "table": table, "rule": rule,
-            "true_rows": int(n_true), "total_rows": int(total),
+            "snapshot": snapshot,
+            "table": table,
+            "record_type": "fix" if rule.startswith("fix_") else "flag",
+            "rule": rule,
+            "true_rows": int(n_true),
+            "total_rows": int(total),
             "percent": round(100 * n_true / total, 2) if total else 0,
-            "has_issue": bool(n_true > 0),})
+            "has_issue": None if rule.startswith("fix_") else bool(n_true > 0)})
 
     if not isinstance(filtered, dict) or not filtered:
         raise ValueError("filtered phải là dict đường dẫn theo snapshot.")
@@ -534,6 +649,21 @@ def run_qa(config, filtered):
             for col in qa["numeric_ranges"]:
                 if col not in df.columns:
                     skipped.append({"snapshot": snapshot, "table": table, "rule": f"qa_range_{col}", "reason": "thiếu cột"})
+        if table == "calendar":
+            for col in ("price", "adjusted_price"):
+                if not use_price(qa, snapshot, config):
+                    skipped.append({
+                        "snapshot": snapshot,
+                        "table": table,
+                        "rule": f"qa_{col}",
+                        "reason": "không phải snapshot giá"})
+
+                elif col not in df.columns:
+                    skipped.append({
+                        "snapshot": snapshot,
+                        "table": table,
+                        "rule": f"qa_{col}",
+                        "reason": "thiếu cột trong dữ liệu nguồn"})
 
         # 4. Ép các cột cờ về True/False thật, rồi tính cột tổng
         qa_cols = [c for c in df.columns if c.startswith("qa_")]
@@ -544,6 +674,21 @@ def run_qa(config, filtered):
         # 5. Tổng hợp: mỗi cột cờ -> bao nhiêu dòng True
         for col in qa_cols + fix_cols + ["qa_any_issue"]:
             add_summary(snapshot, table, col, df[col].sum(), len(df))
+        summary.append({
+            "snapshot": snapshot,
+            "table": table,
+            "record_type": "row_count",
+            "rule": "so_dong_qua_qa",
+            "metric": "so_dong",
+            "unit": "dòng",
+            "before_value": total_in,
+            "after_value": len(df),
+            "delta": len(df) - total_in})
+
+        # Với listings, tính thêm tác động lên KPI theo khu vực.
+        if table == "listings":
+            summary.extend(bao_cao_tac_dong_kpi(df, snapshot, config))
+        
 
         # 5b. Tự kiểm tra theo đề (số dòng, room_type, số listing 0 review...)
         checks += snapshot_checks(df, table, snapshot, qa, config)

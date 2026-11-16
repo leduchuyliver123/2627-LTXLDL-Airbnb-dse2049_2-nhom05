@@ -6,7 +6,7 @@ from src.config import load_config
 from src.download import download_snapshots, filter_downloads
 from src.prepare import prepare_samples
 from src.qa import run_qa
-from src.llm import run_llm
+from src.llm import run_llm, run_llm_cost
 from src.kpi import run_kpi
 from src.viz import run_viz
 from src.baseline import run_baseline
@@ -21,6 +21,9 @@ def main():
     parser.add_argument("--qa-only", action="store_true", help="Chỉ chạy QA trên các file *_filtered đã có.")
     parser.add_argument("--kpi-only", action="store_true", help="Chỉ tính KPI từ data/processed đã có (không tải, không QA, không gọi LLM).")
     parser.add_argument("--viz-only", action="store_true", help="Chỉ vẽ hình từ KPI và dữ liệu QA đã có.")
+    llm_group = parser.add_mutually_exclusive_group()
+    llm_group.add_argument("--skip-llm",action="store_true",help="Chỉ đọc cache LLM, không gọi API.")
+    llm_group.add_argument("--refresh-llm",action="store_true",help="Bỏ qua cache cũ và gọi lại API LLM.")
     args = parser.parse_args()
 
     try:
@@ -53,13 +56,10 @@ def main():
             kpi_paths = {
                 "listings_calendar": processed / "kpi_listings_calendar.csv",
                 "price": processed / "kpi_price.csv",
-                "llm": processed / "kpi_llm.csv",
-            }
+                "llm": processed / "kpi_llm.csv"}
 
-            qa_paths = {
-                snapshot: {"listings": processed / snapshot / "listings_qa.csv.gz"}
-                for snapshot in config["snapshots"]
-            }
+            qa_paths = {snapshot: {"listings": processed / snapshot / "listings_qa.csv.gz"}
+                for snapshot in config["snapshots"]}
 
             figure_paths = run_viz(config, kpi_paths, qa_paths)
             print(f"VIZ xong: {len(figure_paths)} hình")
@@ -92,8 +92,10 @@ def main():
         filtered_paths = filter_downloads(config, downloaded, assigned)
         qa_paths = run_qa(config, filtered_paths)
         print(f"QA snapshots: {len(qa_paths)}")
-        llm_path = run_llm(config, qa_paths)
+        llm_path = run_llm(config, qa_paths, skip_llm=args.skip_llm, refresh_llm=args.refresh_llm)
         print(f"LLM results: {llm_path}")
+        cost_path = run_llm_cost(config, llm_path)
+        print(f"LLM cost report: {cost_path}")
         snapshot = str(config["kpi"]["llm_snapshot"])
         reviews_path = qa_paths[snapshot]["reviews"]
 

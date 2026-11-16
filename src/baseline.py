@@ -2,60 +2,114 @@
 
 import json
 import re
+import unicodedata
 from pathlib import Path
 
 import pandas as pd
+from langdetect import DetectorFactory, detect
+from langdetect.lang_detect_exception import LangDetectException
 
 
-# Từ khóa để phát hiện aspect.
+# Từ khóa phát hiện aspect bằng tiếng Anh và tiếng Tây Ban Nha.
 ASPECT_WORDS = {
     "location": {
         "location", "located", "neighborhood", "neighbourhood",
-        "transport", "subway", "station",
+        "transport", "subway", "station", "ubicación", "barrio",
+        "metro", "estación", "centro",
     },
-    "cleanliness": {"clean", "cleanliness", "dirty", "spotless", "filthy"},
-    "host": {"host", "owner", "responsive", "communication"},
+    "cleanliness": {
+        "clean", "cleanliness", "dirty", "spotless", "filthy",
+        "limpieza", "limpio", "limpia", "limpios", "limpias",
+        "sucio", "sucia", "sucios", "sucias",
+    },
+    "host": {
+        "host", "owner", "responsive", "communication",
+        "anfitrión", "anfitriona", "anfitriones",
+        "dueño", "dueña", "propietario", "propietaria",
+    },
     "value": {
         "value", "price", "priced", "expensive", "affordable",
-        "cheap", "cost",
+        "cheap", "cost", "precio", "valor", "caro", "cara",
+        "barato", "barata",
     },
     "amenities": {
         "amenities", "wifi", "kitchen", "bed", "bathroom",
-        "shower", "furniture",
+        "shower", "furniture", "servicios", "cocina", "cama",
+        "baño", "ducha", "muebles",
     },
-    "noise": {"noise", "noisy", "quiet", "loud"},
-    "safety": {"safe", "safety", "unsafe", "secure"},
+    "noise": {
+        "noise", "noisy", "quiet", "loud", "ruido", "ruidoso",
+        "ruidosa", "ruidosos", "ruidosas", "tranquilo",
+        "tranquila", "silencioso", "silenciosa",
+    },
+    "safety": {
+        "safe", "safety", "unsafe", "secure", "seguridad",
+        "seguro", "segura", "inseguro", "insegura",
+    },
 }
 
-# Từ thể hiện cảm xúc.
+# Từ thể hiện cảm xúc tích cực.
 POSITIVE_WORDS = {
     "good", "great", "excellent", "wonderful", "amazing",
     "perfect", "nice", "friendly", "helpful", "comfortable",
     "clean", "spotless", "quiet", "safe", "secure",
-    "responsive", "affordable", "love", "loved",}
+    "responsive", "affordable", "love", "loved",
+    "bueno", "buena", "buenos", "buenas", "excelente",
+    "maravilloso", "maravillosa", "perfecto", "perfecta",
+    "agradable", "amable", "cómodo", "cómoda", "limpio",
+    "limpia", "limpios", "limpias", "tranquilo", "tranquila",
+    "seguro", "segura", "barato", "barata", "encantó", "gustó",
+}
 
+# Từ thể hiện cảm xúc tiêu cực.
 NEGATIVE_WORDS = {
     "bad", "terrible", "awful", "poor", "dirty", "filthy",
     "noisy", "loud", "unsafe", "expensive", "uncomfortable",
-    "broken", "disappointing", "disappointed", "hate", "hated",}
+    "broken", "disappointing", "disappointed", "hate", "hated",
+    "malo", "mala", "malos", "malas", "mal", "horrible",
+    "sucio", "sucia", "sucios", "sucias", "ruidoso",
+    "ruidosa", "ruidosos", "ruidosas", "inseguro", "insegura",
+    "caro", "cara", "incómodo", "incómoda",
+}
 
-NEGATIONS = {"not", "no", "never", "neither", "nor"}
+NEGATIONS = {"not", "no", "never", "neither", "nor", "nunca", "jamás"}
 
-# Các nhãn được sử dụng trong file nhãn tay và kết quả LLM.
-SENTIMENTS = {"positive", "mixed", "negative"}
+
+def detect_language(text):
+    """
+    Phát hiện ngôn ngữ của review.
+
+    Ví dụ: en, es, fr. Trả 'und' nếu không xác định được.
+    """
+    text = text.strip()
+
+    if not text:
+        return "und"
+
+    try:
+        language = detect(text)
+    except LangDetectException:
+        return "und"
+
+    # Đưa mã tiếng Trung về dạng hai chữ cái như format của LLM.
+    if language in {"zh-cn", "zh-tw"}:
+        return "zh"
+
+    return language
 
 
 def tokenize(text):
-    """Tách văn bản thành các từ tiếng Anh viết thường."""
-    return re.findall(r"[a-z]+", text.lower())
+    """Tách từ Unicode và giữ chữ có dấu tiếng Tây Ban Nha."""
+    text = unicodedata.normalize("NFC", text).casefold()
+    return re.findall(r"[^\W\d_]+", text)
 
 
 def sentence_signals(words):
     """
     Phát hiện tín hiệu tích cực/tiêu cực trong một đoạn.
 
-    Nếu có từ phủ định trong 3 từ trước từ cảm xúc,
-    đảo chiều tín hiệu. Đây chỉ là quy tắc đơn giản.
+    Nếu có từ phủ định trong ba từ trước từ cảm xúc,
+    đảo chiều tín hiệu.
     """
     positive = False
     negative = False
@@ -64,7 +118,9 @@ def sentence_signals(words):
         if word not in POSITIVE_WORDS and word not in NEGATIVE_WORDS:
             continue
 
-        negated = any( token in NEGATIONS for token in words[max(0, index - 3):index])
+        negated = any(
+            token in NEGATIONS for token in words[max(0, index - 3):index]
+        )
 
         is_positive = word in POSITIVE_WORDS
 
@@ -83,18 +139,21 @@ def predict_review(text, aspects):
     """
     Dự đoán sentiment và aspect khen/chê bằng từ khóa.
 
-    Nếu không tìm thấy tín hiệu cảm xúc, trả sentiment='unknown'.
-    Khi đánh giá, 'unknown' được tính là dự đoán không đúng,
-    không bị âm thầm bỏ khỏi mẫu.
+    Trả sentiment='unknown' nếu không có tín hiệu cảm xúc.
     """
     unknown_aspects = set(aspects) - set(ASPECT_WORDS)
 
     if unknown_aspects:
-        raise ValueError(f"Baseline chưa có từ khóa cho các aspect: {sorted(unknown_aspects)}")
+        raise ValueError(
+            f"Baseline chưa có từ khóa cho các aspect: {sorted(unknown_aspects)}"
+        )
 
-    # Tách câu/đoạn để giảm việc gán cảm xúc của một câu
-    # sang aspect ở câu khác.
-    parts = re.split(r"[.!?;\n]+|\bbut\b|\bhowever\b", text, flags=re.IGNORECASE)
+    # Tách câu/đoạn để giảm việc gán cảm xúc sang aspect của câu khác.
+    parts = re.split(
+        r"[.!?;¡¿\n]+|\b(?:but|however|pero|aunque|sin embargo)\b",
+        text,
+        flags=re.IGNORECASE,
+    )
 
     overall_positive = False
     overall_negative = False
@@ -138,41 +197,39 @@ def predict_review(text, aspects):
     return {
         "sentiment": sentiment,
         "aspects_positive": sorted(aspects_positive),
-        "aspects_negative": sorted(aspects_negative),}
+        "aspects_negative": sorted(aspects_negative),
+    }
 
 
 def run_baseline(config, reviews_path, snapshot):
     """
-    Chạy baseline cho mẫu LLM trong một snapshot.
+    Chạy baseline cho mẫu LLM của một snapshot.
 
-    Parameters
-    ----------
-    config:
-        Cấu hình được trả về bởi load_config().
-    reviews_path:
-        Đường dẫn tới reviews_qa.csv.gz của snapshot.
-    snapshot:
-        Ngày snapshot, ví dụ '2026-06-15'.
-
-    Returns
-    -------
-    pathlib.Path:
-        Đường dẫn tới file baseline_results.csv.
+    Trả về đường dẫn tới baseline_results.csv.
     """
+    # Cố định seed để kết quả nhận diện ngôn ngữ có thể tái lập.
+    DetectorFactory.seed = int(config.get("seed", 42))
+
     reviews_path = Path(reviews_path)
 
     if not reviews_path.is_file():
         raise FileNotFoundError(f"Không tìm thấy file review QA: {reviews_path}")
 
-    df = pd.read_csv(reviews_path, dtype="string", keep_default_na=False, encoding="utf-8-sig")
-    required = {"id", "listing_id", "date", "comments_clean","llm_sample", "manual_sample", "snapshot_date",}
+    df = pd.read_csv(
+        reviews_path, dtype="string", keep_default_na=False, encoding="utf-8-sig"
+    )
+
+    required = {
+        "id", "listing_id", "date", "comments_clean",
+        "llm_sample", "manual_sample", "snapshot_date",
+    }
 
     missing = required - set(df.columns)
 
     if missing:
         raise ValueError(f"File review thiếu các cột: {sorted(missing)}")
 
-    # Chỉ dùng các review thuộc mẫu LLM theo phân công.
+    # Chỉ chọn các review thuộc mẫu LLM theo phân công.
     sample = df.loc[df["llm_sample"].str.strip().str.lower().eq("x")].copy()
     sample["id"] = sample["id"].str.strip()
 
@@ -211,6 +268,7 @@ def run_baseline(config, reviews_path, snapshot):
             "sentiment": "",
             "aspects_positive": "",
             "aspects_negative": "",
+            "language": "",
             "baseline_status": "",
         }
 
@@ -228,17 +286,20 @@ def run_baseline(config, reviews_path, snapshot):
             rows.append(output)
             continue
 
+        output["language"] = detect_language(text)
         prediction = predict_review(text, aspects)
 
         output["sentiment"] = prediction["sentiment"]
+
         output["aspects_positive"] = json.dumps(
             prediction["aspects_positive"], ensure_ascii=False
         )
+
         output["aspects_negative"] = json.dumps(
             prediction["aspects_negative"], ensure_ascii=False
         )
-        output["baseline_status"] = "success"
 
+        output["baseline_status"] = "success"
         rows.append(output)
 
     result = pd.DataFrame(rows)
@@ -252,7 +313,13 @@ def run_baseline(config, reviews_path, snapshot):
     print("Trạng thái:")
     print(result["baseline_status"].value_counts().to_string())
 
+    successful = result.loc[result["baseline_status"].eq("success")]
+
+    if not successful.empty:
+        print("\nNgôn ngữ được phát hiện:")
+        print(successful["language"].value_counts().to_string())
+
     unknown_count = result["sentiment"].eq("unknown").sum()
-    print(f"Số review không tìm được tín hiệu sentiment: {unknown_count}")
+    print(f"\nSố review không tìm được tín hiệu sentiment: {unknown_count}")
 
     return output_path.resolve()
