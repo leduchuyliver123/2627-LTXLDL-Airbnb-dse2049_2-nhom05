@@ -268,6 +268,87 @@ def download_snapshots(config, force=False):
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 
     return records
+
+def ensure_neighbourhoods_geojson(config, snapshot):
+    """Đọc GeoJSON đã tải hoặc tải ranh giới neighbourhood của snapshot."""
+
+    settings = config.get("download", {})
+
+    timeout = (
+        settings.get("connect_timeout", 15),
+        settings.get("read_timeout", 120),
+    )
+    retries = settings.get("retries", 2)
+
+    destination = (
+        Path(config["paths"]["raw"])
+        / snapshot
+        / "neighbourhoods.geojson"
+    )
+
+    destination.parent.mkdir(parents=True, exist_ok=True)
+
+    def validate_geojson(path):
+        """Kiểm tra cấu trúc cơ bản của GeoJSON."""
+
+        with path.open(encoding="utf-8") as file:
+            data = json.load(file)
+
+        if not isinstance(data, dict):
+            raise ValueError(f"GeoJSON không hợp lệ: {path}")
+
+        if data.get("type") != "FeatureCollection":
+            raise ValueError(f"GeoJSON không phải FeatureCollection: {path}")
+
+        features = data.get("features")
+
+        if not isinstance(features, list) or not features:
+            raise ValueError(f"GeoJSON không có danh sách features: {path}")
+
+        return data
+
+    # Nếu file đã tồn tại và hợp lệ thì sử dụng lại.
+    if destination.is_file():
+        try:
+            validate_geojson(destination)
+            print(f"GeoJSON cache: {destination}", flush=True)
+            return destination
+        except (OSError, UnicodeError, ValueError):
+            print(
+                f"GeoJSON đã lưu không hợp lệ, tải lại: {destination}",
+                flush=True,
+            )
+
+    url = (
+        f"https://data.insideairbnb.com/"
+        f"{config['data_root'].strip('/')}/"
+        f"{snapshot}/visualisations/neighbourhoods.geojson"
+    )
+
+    partial = destination.with_name(destination.name + ".part")
+
+    print(f"Đang tải GeoJSON: {url}", flush=True)
+
+    try:
+        with _make_session(retries) as session:
+            with session.get(url, timeout=timeout) as response:
+                response.raise_for_status()
+                partial.write_bytes(response.content)
+
+        # Chỉ thay file chính sau khi kiểm tra file tải về.
+        validate_geojson(partial)
+        partial.replace(destination)
+
+    except requests.exceptions.RequestException as error:
+        raise ValueError(f"Không tải được GeoJSON từ {url}: {error}") from error
+
+    finally:
+        if partial.exists():
+            partial.unlink()
+
+    print(f"Đã lưu GeoJSON: {destination}", flush=True)
+    return destination
+
 def filter_file(config, item, assigned, chunksize):
     """Lọc một tệp nguồn theo ID nhóm, giữ nguyên các dòng trùng."""
     table = item["table"]

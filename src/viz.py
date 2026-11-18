@@ -6,6 +6,9 @@ import math
 import json
 import matplotlib
 from typing import cast
+from matplotlib.collections import LineCollection
+
+from src.download import ensure_neighbourhoods_geojson
 # Dùng backend không cần giao diện, phù hợp khi chạy pipeline.
 matplotlib.use("Agg")
 
@@ -802,6 +805,52 @@ def plot_listing_locations(config, qa_paths, output_path):
     )
 
     ax_map, ax_price, ax_stay = axes
+        # Tải hoặc đọc GeoJSON ranh giới neighbourhood của snapshot bản đồ.
+    geo_path = ensure_neighbourhoods_geojson(config, snapshot)
+
+    with geo_path.open(encoding="utf-8") as file:
+        geojson = json.load(file)
+
+    boundaries = []
+
+    for feature in geojson["features"]:
+        geometry = feature.get("geometry") or {}
+
+        geometry_type = geometry.get("type")
+        coordinates = geometry.get("coordinates") or []
+
+        if geometry_type == "Polygon":
+            polygons = [coordinates]
+
+        elif geometry_type == "MultiPolygon":
+            polygons = coordinates
+
+        else:
+            continue
+
+        # GeoJSON lưu tọa độ theo thứ tự: kinh độ, vĩ độ.
+        for polygon in polygons:
+            for ring in polygon:
+                if len(ring) >= 2:
+                    line = [(point[0], point[1]) for point in ring]
+                    boundaries.append(line)
+
+    if not boundaries:
+        raise ValueError(
+            f"GeoJSON không có ranh giới Polygon hoặc MultiPolygon: {geo_path}"
+        )
+
+    # Vẽ ranh giới neighbourhood phía dưới vùng A01–A08 và các listing.
+    neighbourhood_lines = LineCollection(
+        boundaries,
+        colors="#8A8A8A",
+        linewidths=0.45,
+        alpha=0.65,
+        zorder=0,
+    )
+
+    # Giữ phạm vi bản đồ theo listing và các vùng A01–A08.
+    ax_map.add_collection(neighbourhood_lines, autolim=False)
 
     # Vẽ đường bao các vùng hình chữ nhật.
     for row in boxes.itertuples(index=False):
@@ -907,9 +956,11 @@ def plot_listing_locations(config, qa_paths, output_path):
     caption = (
         f"Nguồn: Inside Airbnb và vùng phân công; "
         f"{len(listings)} listing có tọa độ. "
-        "A01–A08 là vùng phân tích, không phải ranh giới hành chính.\n"
+        "Đường xám mảnh: ranh giới neighbourhood từ GeoJSON; "
+        "hình chữ nhật A01–A08: vùng phân tích được phân công.\n"
         "Màu theo trung vị giá của mẫu nhóm; n ở biểu đồ giá là số giá hợp lệ. "
-        "Tỷ lệ ≥ 28 dùng số listing có số đêm tối thiểu hợp lệ.")
+        "Tỷ lệ ≥ 28 dùng số listing có số đêm tối thiểu hợp lệ."
+    )
 
     return save_figure(fig, output_path, caption)
 
