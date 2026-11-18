@@ -37,10 +37,14 @@ def _bad(df, cols):
 
 
 def _valid_listings(path, AREA):
-    # đọc listings đã QA, bỏ listing lỗi, trim tên khu
+    """Đọc listings sau QA và loại các dòng không hợp lệ cho KPI."""
+
     df = pd.read_csv(path, low_memory=False)
     df = df[~_bad(df, LISTING_BAD)].copy()
     df[AREA] = df[AREA].astype("string").str.strip()
+    if AREA == "analysis_area":
+        df[AREA] = df[AREA].str.upper()
+
     return df
 
 
@@ -108,26 +112,43 @@ def kpi_listings_calendar(config, qa_paths):
 
     # nối 4 mốc, xếp cột đúng thứ tự trong file ý tưởng
     res = pd.concat(rows, ignore_index=True)
-    res = res[["snapshot_date", AREA, "n_listings", "avg_reviews_30d", "pct_available_30d",
-               "pct_min_nights_28plus", "median_minimum_nights", "avg_review_score"]]
-    return _round(res, ["avg_reviews_30d", "pct_available_30d", "pct_min_nights_28plus", "avg_review_score"])
+
+    res = res[["snapshot_date", AREA, "n_listings", "avg_reviews_30d",
+        "pct_available_30d", "pct_min_nights_28plus",
+        "median_minimum_nights", "avg_review_score"]]
+
+    # Hai tỷ lệ cùng dùng mẫu số là listing có số đêm tối thiểu hợp lệ.
+    res["pct_min_nights_under_28"] = 100 - res["pct_min_nights_28plus"]
+
+    return _round(res, ["avg_reviews_30d", "pct_available_30d", "pct_min_nights_28plus",
+                        "avg_review_score", "pct_min_nights_under_28"])
 
 
 def kpi_price(config, qa_paths):
+    """Tính giá trung vị và IQR theo khu vực ở snapshot giá."""
+
     cf = _cfg(config)
     AREA, snapshot = cf["area"], cf["price_snap"]
-    # chỉ dùng mốc giá (mốc cuối), đề cho dùng mỗi mốc này
+
     lst = _valid_listings(qa_paths[snapshot]["listings"], AREA)
-    # giá hợp lệ = có giá > 0. giá quá cao/thấp chỉ bị gắn cờ trong QA chứ không loại,
-    # nên vẫn tính (trung vị ít bị ảnh hưởng)
+
+    # Giá ngoại lệ chỉ bị gắn cờ vẫn được tính theo cấu hình hiện tại.
     valid = lst["price_clean"].notna() & ~lst["qa_price_invalid"].astype(bool)
-    g = lst.assign(_ok=valid, _p=lst["price_clean"].where(valid)).groupby(AREA)
-    out = pd.DataFrame({"n_listings": g.size(), "n_price_valid": g["_ok"].sum().astype(int),
-                        "median_price": g["_p"].median()}).reset_index()
+
+    g = lst.assign(_ok=valid,_p=lst["price_clean"].where(valid),).groupby(AREA)
+
+    out = pd.DataFrame({
+        "n_listings": g.size(),
+        "n_price_valid": g["_ok"].sum().astype(int),
+        "median_price": g["_p"].median(),
+        "iqr_price": g["_p"].quantile(0.75) - g["_p"].quantile(0.25),}).reset_index()
+
     out.insert(0, "snapshot_date", snapshot)
-    # đơn vị tiền lấy từ yaml (CAD)
     out["currency"] = config["currency"]
-    return _round(out, ["median_price"])
+
+    # Giữ các cột cũ theo đúng thứ tự, thêm iqr_price ở cuối.
+    out = out[["snapshot_date", AREA, "n_listings", "n_price_valid","median_price", "currency", "iqr_price",]]
+    return _round(out, ["median_price", "iqr_price"])
 
 
 def _aspects(value):
@@ -140,56 +161,112 @@ def _aspects(value):
 
 
 def kpi_llm(config, qa_paths, llm_path):
-    # review lặp lại ở cả 4 mốc, kết quả LLM giống nhau -> chỉ tính 1 mốc (llm_snapshot)
+    """Tính KPI LLM theo khu vực ở snapshot được chọn."""
+
     cf = _cfg(config)
     AREA, snapshot = cf["area"], cf["llm_snap"]
     llm = pd.read_csv(llm_path, low_memory=False)
     llm = llm[llm["snapshot_date"].astype(str) == snapshot].copy()
 
+    # Lấy khu vực của review từ listing tương ứng.
     lst = _valid_listings(qa_paths[snapshot]["listings"], AREA)
-    # llm_results chưa có tên khu -> map từ listing_id sang khu qua listings
     area = lst.set_index(lst["id"].astype("int64"))[AREA]
-    llm["area"] = llm["listing_id"].astype("int64").map(area)
-    llm = llm.dropna(subset=["area"])   # listing bị loại ở bước trên thì bỏ luôn
 
-    # "thành công và hợp lệ": llm_status = success và không dính cờ llm_flag_* nào
+    llm["area"] = llm["listing_id"].astype("int64").map(area)
+    llm = llm.dropna(subset=["area"]).copy()
+
+    # Chuẩn hóa cờ để chuỗi "False" không bị hiểu nhầm thành True.
     flags = [c for c in llm.columns if c.startswith("llm_flag_")]
-    llm["ok"] = llm["llm_status"].eq("success") & ~llm[flags].fillna(False).astype(bool).any(axis=1)
-    # negative = sentiment negative; neg_clean = cleanliness nằm trong aspects_negative
-    # (review mixed cũng có thể bị chê cleanliness nên neg_clean có thể > neg)
+
+    flag_text = llm[flags].astype("string").apply( lambda col: col.str.strip().str.lower()).fillna("false")
+
+    if not flag_text.isin(["true", "false"]).all().all():
+        raise ValueError("Cờ llm_flag_* phải là True, False hoặc để trống.")
+
+    # Kết quả hợp lệ: gọi thành công và không dính cờ cảnh báo.
+    llm["ok"] = llm["llm_status"].eq("success") & ~flag_text.eq("true").any(axis=1)
+
+    # Parse danh sách aspect tiêu cực một lần.
+    negative_aspects = llm["aspects_negative"].map(_aspects)
+
     llm["neg"] = llm["ok"] & llm["sentiment"].eq("negative")
-    llm["neg_clean"] = llm["ok"] & llm["aspects_negative"].map(lambda v: "cleanliness" in _aspects(v))
+    llm["neg_clean"] = (llm["ok"] & negative_aspects.map(lambda a: "cleanliness" in a))
+
+    llm["any_complaint"] = (llm["ok"] & negative_aspects.map(bool))
+
+    llm["neg_amenities"] = (llm["ok"] & negative_aspects.map(lambda a: "amenities" in a))
+
+    llm["neg_noise"] = (llm["ok"] & negative_aspects.map(lambda a: "noise" in a))
 
     g = llm.groupby("area")
-    out = pd.DataFrame({"n_llm_sample": g.size(), "n_llm_success": g["ok"].sum().astype(int),
-                        "n_negative": g["neg"].sum().astype(int),
-                        "n_negative_cleanliness": g["neg_clean"].sum().astype(int)})
-    # mẫu số là n_llm_success; =0 thì để NaN cho khỏi chia 0
+
+    out = pd.DataFrame({
+        "n_llm_sample": g.size(),
+        "n_llm_success": g["ok"].sum().astype(int),
+        "n_negative": g["neg"].sum().astype(int),
+        "n_negative_cleanliness": g["neg_clean"].sum().astype(int),
+        "n_any_complaint": g["any_complaint"].sum().astype(int),
+        "n_negative_amenities": g["neg_amenities"].sum().astype(int),
+        "n_negative_noise": g["neg_noise"].sum().astype(int),})
+
+    # Không chia cho 0 khi khu vực không có kết quả LLM hợp lệ.
     ok = out["n_llm_success"].where(out["n_llm_success"] > 0)
+
     out["pct_negative"] = out["n_negative"] / ok * 100
     out["pct_negative_cleanliness"] = out["n_negative_cleanliness"] / ok * 100
+    out["pct_any_complaint"] = out["n_any_complaint"] / ok * 100
+    out["pct_negative_amenities"] = out["n_negative_amenities"] / ok * 100
+    out["pct_negative_noise"] = out["n_negative_noise"] / ok * 100
+
     out = out.rename_axis(AREA).reset_index()
     out.insert(0, "snapshot_date", snapshot)
-    out = out[["snapshot_date", AREA, "n_llm_sample", "n_llm_success", "n_negative", "pct_negative",
-               "n_negative_cleanliness", "pct_negative_cleanliness"]]
-    return _round(out, ["pct_negative", "pct_negative_cleanliness"])
+
+    # Giữ các cột cũ theo đúng thứ tự, thêm cột mới ở cuối.
+    out = out[[
+        "snapshot_date", AREA, "n_llm_sample", "n_llm_success",
+        "n_negative", "pct_negative",
+        "n_negative_cleanliness", "pct_negative_cleanliness",
+        "n_any_complaint", "pct_any_complaint",
+        "n_negative_amenities", "pct_negative_amenities",
+        "n_negative_noise", "pct_negative_noise"]]
+
+    return _round(out, ["pct_negative", "pct_negative_cleanliness", "pct_any_complaint",
+        "pct_negative_amenities", "pct_negative_noise"])
 
 
 def run_kpi(config, qa_paths, llm_path):
-    
-    # filtered_paths để cho khớp lời gọi trong README, hiện không dùng
+    """Tính KPI theo neighbourhood và theo analysis_area."""
+
     out_dir = Path(config["paths"]["processed"])
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    # Tạo bản sao cấu hình để nhóm theo analysis_area.
+    # Không thay đổi config gốc đang được dùng cho các bước khác.
+    area_col = config.get("kpi", {}).get("analysis_area_col", "analysis_area")
+
+    area_config = {
+        **config,
+        "kpi": {
+            **config.get("kpi", {}),
+            "area_col": area_col}}
+
     tables = {
+        # Các bảng cũ theo neighbourhood_cleansed.
         "listings_calendar": kpi_listings_calendar(config, qa_paths),
         "price": kpi_price(config, qa_paths),
         "llm": kpi_llm(config, qa_paths, llm_path),
-    }
+
+        # Các bảng mới theo analysis_area.
+        "listings_calendar_by_analysis_area": kpi_listings_calendar(area_config, qa_paths),
+        "price_by_analysis_area": kpi_price(area_config, qa_paths),
+        "llm_by_analysis_area": kpi_llm(area_config, qa_paths, llm_path),}
+
     paths = {}
     for name, df in tables.items():
         path = out_dir / f"kpi_{name}.csv"
         df.sort_values(list(df.columns[:2])).to_csv(path, index=False, encoding="utf-8-sig")
+
         paths[name] = path
         print(f"KPI {name}: {len(df)} dòng -> {path}")
+
     return paths

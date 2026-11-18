@@ -499,7 +499,7 @@ def run_llm_cost(config, llm_path):
     if input_price < 0 or output_price < 0:
         raise ValueError("Đơn giá token không được âm.")
 
-    snapshot = str(config["kpi"]["llm_snapshot"])
+    snapshot = str(config["kpi"].get("llm_snapshot") or max(config["snapshots"]))
 
     # File review gốc của toàn thành phố, không phải reviews_filtered.
     reviews_path = config["paths"]["raw"] / snapshot / "reviews.csv.gz"
