@@ -2,20 +2,16 @@
 
 ## 1. Công cụ AI đã sử dụng
 
-### 1.1. Codex của OpenAI
+### 1.1. Gemini Pro, 4 Hydrogen
 
-Nhóm sử dụng Codex như một trợ lý lập trình và trao đổi kỹ thuật trong
-quá trình thực hiện bài tập lớn.
+Nhóm sử dụng Gemini Pro 3.1, Gemini 4 Hydrogen trong quá trình trao đổi hướng phát triển dự án và hỗ trợ phần code
 
 Các công việc có sử dụng AI gồm:
-
-- Giải thích cấu trúc và luồng xử lý dữ liệu của dự án.
+- Giải thích cơ chế thu thập dữ liệu của AirBnB để từ đó tạo bộ QA hợp lí và tính toán KPI phù hợp với bài toán nhóm chọn.
 - Đề xuất hoặc viết các đoạn mã Python theo yêu cầu của nhóm.
-- Hỗ trợ triển khai và giải thích phần QA, KPI và trực quan hóa.
-- Hỗ trợ triển khai baseline, evaluate, cache LLM và thống kê token.
-- Gợi ý cách kiểm tra kết quả và phân tích các trường hợp bất đồng
-  giữa LLM, baseline và nhãn tham chiếu.
-- Hỗ trợ tạo bản nháp báo cáo bằng LaTeX.
+- Hỗ trợ triển khai code phần QA, KPI và trực quan hóa.
+- Hỗ trợ triển khai code baseline, evaluate, cache LLM và thống kê token.
+
 
 Nhóm lựa chọn bộ quy tắc QA, các ngưỡng và số liệu đối chiếu QA,
 các KPI và hướng trực quan hóa. Trong quá trình trao đổi, AI cũng đưa
@@ -25,7 +21,16 @@ Nhóm đọc lại, lựa chọn, chỉnh sửa và áp dụng các đoạn mã 
 xuất vào dự án; nhóm chịu trách nhiệm về mã nguồn, dữ liệu, kết quả và
 các kết luận đã nộp.
 
-### 1.2. Gemini API trong pipeline
+### 1.2. Claude Sonnet 
+
+Trong quá trình làm dự án , nhóm cũng sử dụng thêm model Claude Sonnet để hỗ trợ phần xử lí dữ liệu và visualization cho các KPI
+
+Các công việc có sử dụng AI gồm:
+- Đề xuất hoặc viết các đoạn mã Python theo yêu cầu của nhóm.
+- Kiểm thử , phân tích công thức và tính hợp lí của các ý tưởng KPI của nhóm.
+- Hỗ trợ tạo bản nháp báo cáo bằng LaTeX.
+
+### 1.3. Gemini API trong pipeline
 
 Dự án sử dụng Gemini API với model `gemini-3.5-flash-lite` như một
 thành phần của bài toán phân tích review.
@@ -39,11 +44,7 @@ Model được dùng để trích xuất:
 Đầu ra được lưu trong cache và so sánh với baseline, bộ nhãn tham chiếu
 của nhóm.
 
-### 1.3. Công cụ khác
 
-[Mô tả các công cụ AI khác mà thành viên trong nhóm thực sự đã dùng,
-tên công cụ, mục đích và file hoặc phần công việc liên quan. Nếu không
-có, ghi rõ không sử dụng thêm công cụ AI khác.]
 
 ## 2. Các prompt then chốt
 
@@ -52,79 +53,50 @@ với AI, nhằm mô tả yêu cầu và phần công việc liên quan.
 
 | STT | Nội dung yêu cầu | File hoặc công việc liên quan |
 |---|---|---|
-| 1 | Hướng dẫn mình cách viết để pipeline nhận thêm các flag  | `pipeline.py` |
-| 2 | Dựa trên bộ QA trong file word và ngưỡng QA đã được chọn trong file config, Viết các hàm xử lí QA theo đúng bộ quy tắc cho từng mốc | `src/qa.py`, `configs/toronto.yaml` |
-| 3 | Hỗ trợ mình phần viết số dòng trước–sau và tác động của QA lên một số KPI. | `src/qa.py`, `reports/qa_report.csv` |
-| 4 | Hỗ trợ viết phần đánh giá LLM và baseline trên cùng tập nhãn tay manual_label.csv ,  tính accuracy, F1 và xuất các trường hợp bị lệch | `src/evaluate.py`, `reports/evaluation_*.csv` |
-| 5 | Hỗ trợ để mỗi lần gọi api llm có thể lưu thêm token usage vào file cache . | `src/llm.py`, `data/processed/llm_cache.jsonl` |
-| 6 | Dựa trên các KPI được liệt kê dưới đây và công thức tính, hỗ trợ viết hàm nhỏ tính KPI  | `src/kpi.py`, `data/processed/kpi_*.csv` |
+| 1 | Gợi ý mình cách viết để pipeline nhận thêm các tham số flag khi chạy | `run_pipeline.py` |
+| 2 | Dựa trên bộ QA trong file word và ngưỡng QA đã được chọn trong file config, triển khai hàm xử lý QA theo đúng bộ quy tắc cho từng mốc | `src/qa.py`, `configs/toronto.yaml` |
+| 3 | Bổ sung hàm xuất bảng thống kê số dòng trước–sau và tác động của QA flag lên các KPI. | `src/qa.py`, `reports/qa_report.csv` |
+| 4 | Hỗ trợ xuất file thống kê các dòng có sự bất đồng giữa đánh giá LLM và baseline trên cùng tập nhãn tay data/samples/manual_labels.csv,  tính accuracy, F1  | `src/evaluate.py`, `reports/evaluation_*.csv` |
+| 5 | Tối ưu hàm gọi API LLM để ghi bổ sung thông tin token usage vào file cache hiện có. | `src/llm.py`, `data/processed/llm_cache.jsonl` |
+| 6 | Dựa trên các KPI được liệt kê dưới đây và công thức tính, hãy viết các hàm nhỏ tính KPI  | `src/kpi.py`, `data/processed/kpi_*.csv` |
 | 7 | Dựa theo hướng visualization vừa liệt kê, hãy tạo các hàm nhỏ minh họa theo 5 hướng này | `src/viz.py`, `figures/` |
-| 8 | Hỗ trợ thống kê token và ước tính chi phí xử lý review toàn thành phố theo model, đơn giá và các giả định được khai báo. | `src/llm.py`, `reports/llm_cost.csv` |
-| 9 | Hãy  hỗ trợ tạo bản nháp báo cáo LaTeX theo từng mục Bối cảnh nhóm chọn -> Data -> QA -> KPI -> VIZ -> LLM , theo font chữ TeX Gyre Termes  | Bản nháp báo cáo LaTeX; nhóm rà soát nội dung trước khi nộp. |
+| 8 | Hỗ trợ thống kê token và ước tính chi phí xử lý review toàn thành phố theo model, đơn giá được khai báo trong file config. | `src/llm.py`, `reports/llm_cost.csv` |
+| 9 | Tạo khung cấu trúc (template) báo cáo LaTeX với font chữ TeX Gyre Termes theo bố cục Bối cảnh -> Data -> QA -> KPI -> VIZ -> LLM cho mình.| Khung báo cáo LaTeX; nhóm tự hoàn thiện nội dung và rà soát trước khi nộp. |
 
-## 3. Sử dụng AI liên quan đến nhãn tham chiếu
 
-Trong giai đoạn chạy thử evaluate, nhóm có yêu cầu AI gợi ý 10 nhãn
-để thử định dạng và luồng xử lý.
-
-Các `review_id` trong ví dụ thử xuất hiện trong tập 100 review hiện tại.
-Điều này không tự xác định được nhãn cuối cùng của các review đó do ai
-gán hoặc đã được chỉnh sửa như thế nào.
-
-[Mô tả đúng thực tế: các thành viên nào đã đọc review, cách kiểm tra
-hoặc gán lại 10 nhãn thử, cách gán các nhãn còn lại và cách nhóm chốt
-nhãn cuối. Nếu có dùng gợi ý của AI, mô tả rõ mức độ sử dụng.]
-
-Khi trình bày kết quả đánh giá, nhóm phân biệt nhãn do LLM dự đoán với
-nhãn tham chiếu dùng để đánh giá; không xem kết quả AI là nhãn tay độc
-lập nếu chưa được con người kiểm tra và chốt theo quy trình đã khai báo.
 
 ## 4. Ví dụ AI đề xuất chưa phù hợp và cách xử lý
 
-### 4.1. Phân biệt cờ lỗi và cờ đã làm sạch trong báo cáo QA
+### 4.1. Xác định cửa sổ 30 ngày của calendar khi tính KPI.
 
-Trong một phiên bản gợi ý tổng hợp QA, điều kiện
-`has_issue = bool(n_true > 0)` được áp dụng cho cả cờ `qa_*` và
-`fix_*`.
+Trong một phương án tính KPI, AI đề xuất lấy 30 ngày kể từ ngày nhỏ nhất xuất hiện trong dữ liệu calendar. Tuy nhiên, ngày đầu tiên trong file không nhất thiết thống nhất giữa các snapshot (Trong dữ liệu hiện tại có 1 snapshot bị lệch một ngày), nên cách này có thể khiến cửa sổ phân tích giữa các mốc bị lệch nhau.
 
-Điều này có thể khiến số dòng được làm sạch văn bản bị hiểu thành số
-dòng có lỗi, trong khi `fix_*` được dùng để ghi nhận thao tác hoặc đặc
-điểm liên quan đến làm sạch.
+Sau khi đối chiếu với cách nhóm xác định khoảng thời gian phân tích, nhóm điều chỉnh src/kpi.py  để lấy 30 ngày từ ngày sau snapshot đến ngày thứ 30 sau snapshot. Ngày bắt đầu và kết thúc cũng được ghi trong bảng KPI để dễ kiểm tra.
 
-Sau khi đối chiếu lại ý nghĩa các cờ, nhóm điều chỉnh logic trong
-`src/qa.py`: dòng `fix_*` để `has_issue` trống; các dòng cờ QA vẫn
-được đánh giá theo số lượng vi phạm.
+### 4.2. Giữ lại nội dung review gốc
 
-### 4.2. [Bổ sung ví dụ AI sai khác nếu nhóm có]
+Trong một phương án làm sạch review, AI đề xuất thay thế trực tiếp nội dung trong cột comments bằng văn bản sau xử lý. Cách này làm mất bản gốc trong bảng sau QA, gây khó khăn khi cần đối chiếu kết quả làm sạch.
 
-[Mô tả ví dụ thực tế: AI đề xuất gì, sai ở đâu, nhóm phát hiện bằng
-cách nào, file nào bị ảnh hưởng và cuối cùng đã sửa ra sao.]
+Nhóm điều chỉnh src/qa.py để giữ nguyên comments, đồng thời tạo cột mới comments_clean cho các bước xử lý tiếp theo. Các cờ fix_* ghi nhận đặc điểm liên quan đến việc làm sạch, giúp nhóm kiểm tra lại khi cần.
+
+### 4.3. Giữ lại các dòng trùng khóa để kiểm tra
+Trong một phương án xử lý dữ liệu, AI đề xuất loại bỏ các dòng trùng khóa ngay trong bước QA. Cách này làm thay đổi số dòng của dữ liệu đầu vào và khiến nhóm khó xem lại đầy đủ các bản ghi liên quan đến khóa bị trùng.
+
+Sau khi xem xét mục tiêu của bước QA, nhóm điều chỉnh src/qa.py để giữ lại các dòng trong file QA và gắn cờ qa_duplicate_key cho tất cả dòng thuộc khóa trùng. Các bước tính KPI sau đó sử dụng cờ phù hợp để lọc dữ liệu.
 
 ## 5. Cách kiểm chứng kết quả
 
 Nhóm đã sử dụng các cách kiểm tra sau trong phạm vi công việc đã thực
 hiện:
 
-- Đọc lại các đoạn mã được đề xuất và đối chiếu với quy tắc QA, KPI,
-  cấu hình và mục tiêu phân tích của nhóm.
-- Chạy lại các bước của pipeline và kiểm tra các file kết quả được sinh.
-- Đối chiếu `reports/qa_checks.csv`, `reports/qa_report.csv` và
-  `reports/qa_skipped.csv` với dữ liệu và các ngưỡng QA.
-- Kiểm tra các bảng KPI theo `neighbourhood_cleansed` và
-  `analysis_area`, bao gồm số dòng, cỡ mẫu và đơn vị.
-- Kiểm tra cache LLM, trạng thái xử lý và thông tin token được lưu.
-- Đối chiếu kết quả LLM và baseline với bộ nhãn tham chiếu thông qua
-  `evaluation_summary.csv`, `evaluation_details.csv` và
-  `evaluation_errors.csv`.
-- Kiểm tra các hình được sinh, tiêu đề, chú giải, thang đo, số mẫu và
-  các số liệu hiển thị so với file KPI hoặc báo cáo đánh giá.
-- Khi diễn giải, phân biệt số review với số booking; phân biệt ngày
-  còn trống hoặc không khả dụng trên calendar với tình trạng đã đặt
-  phòng thực tế.
+- Dữ liệu sau lọc: Đối chiếu số dòng listings, calendar và reviews với số lượng được phân công; kiểm tra loại phòng, số listing không có review và số listing theo vùng.
+- QA: Xem reports/qa_checks.csv, reports/qa_report.csv và reports/qa_skipped.csv để đối chiếu số liệu thực tế, các dòng được gắn cờ và các quy tắc được bỏ qua. Tại thời điểm kiểm tra, 55/55 phép kiểm tra trong qa_checks.csv đạt điều kiện đã cấu hình.
+- KPI: Kiểm tra các bảng theo neighbourhood_cleansed và analysis_area, chú ý số dòng, cỡ mẫu, đơn vị và mốc thời gian. Với KPI calendar, đối chiếu ngày bắt đầu và kết thúc của cửa sổ 30 ngày; với KPI giá, kiểm tra mốc dữ liệu được sử dụng.
+- LLM và baseline: Kiểm tra trạng thái xử lý, cache và thông tin token; đối chiếu các chỉ số và trường hợp bất đồng với nhãn tham chiếu trong evaluation_summary.csv, evaluation_details.csv và evaluation_errors.csv.
+- Visualization: Đối chiếu tiêu đề, chú giải, thang đo, số mẫu và số liệu trên hình với bảng KPI hoặc báo cáo đánh giá tương ứng.
+- Diễn giải: Phân biệt số review với số booking; không xem trực tiếp ngày không khả dụng trên calendar là ngày đã được đặt phòng. Kết quả đánh giá LLM được xem xét cùng phân bố nhãn và các trường hợp dự đoán sai.
 
-[Mô tả thêm các phép kiểm tra thực tế khác mà nhóm đã làm. Chỉ ghi đã
-kiểm thử trên máy sạch hoặc đã đối chiếu thủ công toàn bộ nhãn nếu nhóm
-thực sự thực hiện.]
+
 
 ## 6. Giới hạn của kết quả
 

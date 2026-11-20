@@ -172,6 +172,30 @@ def qa_listings(df, qa, snapshot, config, areas):
     with_price = use_price(qa, snapshot, config)
     required = [c for c in qa["required_columns"]["listings"] if with_price or c != "price"]
     flag_empty(df, required)
+    # --- Kiểm tra số review trong 30 ngày gần nhất ---
+    if "number_of_reviews_l30d" not in df.columns:
+        raise ValueError( f"{snapshot}: listings thiếu cột number_of_reviews_l30d.")
+
+    text = df["number_of_reviews_l30d"].astype("string").fillna("").str.strip()
+    reviews_30d = to_number(text)
+
+    # Thiếu giá trị.
+    df["qa_reviews_l30d_missing"] = text.eq("")
+
+    # Có dữ liệu nhưng không chuyển được sang số.
+    df["qa_reviews_l30d_parse_error"] = text.ne("") & reviews_30d.isna()
+
+    # Số review phải là số nguyên không âm.
+    df["qa_reviews_l30d_bad_domain"] = ( reviews_30d.notna() & ((reviews_30d < 0) | (reviews_30d % 1 != 0)))
+
+    # Cờ tổng hợp: thiếu, sai kiểu hoặc sai miền giá trị.
+    df["qa_reviews_l30d_invalid"] = (
+        df["qa_reviews_l30d_missing"]
+        | df["qa_reviews_l30d_parse_error"]
+        | df["qa_reviews_l30d_bad_domain"])
+
+    # Giữ cột gốc; giá trị không hợp lệ trong cột sạch sẽ là NaN.
+    df["number_of_reviews_l30d_clean"] = reviews_30d.mask(df["qa_reviews_l30d_invalid"])
 
 
     # --- Giá ---

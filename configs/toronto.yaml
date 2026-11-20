@@ -110,7 +110,7 @@ llm:
 
   cache: data/processed/llm_cache.jsonl
 
-  delay_seconds: 3
+  delay_seconds: 4
   max_new_calls: null
 
 viz:
