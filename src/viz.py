@@ -184,240 +184,168 @@ def plot_price_by_neighbourhood(config, kpi_path, output_path, qa_paths):
     return save_figure(fig, output_path, caption)
 
 
-def sample_time_metrics(config, snapshots):
-    """Tính chỉ số của toàn bộ mẫu listing sau QA cho từng snapshot."""
+def plot_time_groups(config, kpi_path, output_path, metric):
+    """Vẽ hai nhóm số đêm tối thiểu trên toàn mẫu nhóm."""
 
-    area = config["kpi"]["area_col"]
-    window_days = int(config["kpi"].get("window_days", 30))
-    processed = Path(config["paths"]["processed"])
-
-    rows = []
-
-    for snapshot in snapshots:
-        listing_path = processed / snapshot / "listings_qa.csv.gz"
-        calendar_path = processed / snapshot / "calendar_qa.csv.gz"
-
-        if not listing_path.is_file() or not calendar_path.is_file():
-            raise FileNotFoundError(f"Thiếu listings hoặc calendar QA cho {snapshot}.")
-
-        # Cùng bộ lọc listing như KPI theo neighbourhood.
-        listings = _valid_listings(listing_path, area)
-        listings["id"] = listings["id"].astype("int64")
-
-        review_counts = pd.to_numeric(listings["number_of_reviews_l30d"], errors="coerce")
-
-        # Chỉ đọc những cột cần cho KPI ngày còn trống.
-        cols = ["listing_id", "date", "available"] + CALENDAR_BAD
-
-        calendar = pd.read_csv(calendar_path,usecols=lambda col: col in cols,)
-
-        calendar = calendar[~_bad(calendar, CALENDAR_BAD)].copy()
-        calendar["date"] = pd.to_datetime(calendar["date"], errors="coerce")
-
-        # Giống kpi.py: xác định ngày đầu trước khi lọc listing hợp lệ.
-        start = calendar["date"].min()
-
-        if pd.isna(start):
-            raise ValueError(f"Không có ngày calendar hợp lệ cho {snapshot}.")
-
-        end = start + pd.Timedelta(days=window_days - 1)
-
-        calendar = calendar[
-            calendar["date"].between(start, end)
-            & calendar["listing_id"].isin(listings["id"])
-        ]
-
-        if calendar.empty:
-            raise ValueError(
-                f"Không có dòng calendar hợp lệ trong "
-                f"{window_days} ngày của {snapshot}."
-            )
-
-        is_available = calendar["available"].astype(str).str.lower().eq("t")
-
-        rows.append({
-            "snapshot_date": snapshot,
-            "n_listings": len(listings),
-            "n_calendar_days": len(calendar),
-            "avg_reviews_30d": review_counts.mean(),
-            "pct_available_30d": is_available.mean() * 100,
-        })
-
-    return pd.DataFrame(rows)
-
-def plot_reviews_30d_over_time(config, kpi_path, output_path):
-    """Vẽ mức review 30 ngày và tỷ lệ ngày còn trống qua các snapshot."""
-
-    area = config["kpi"]["area_col"]
+    area = config["kpi"].get("area_col", "neighbourhood_cleansed")
     snapshots = sorted(str(day) for day in config["snapshots"])
-    settings = config.get("viz", {})
 
-    min_n = int(settings.get("min_trend_listings", 10))
-    max_n = int(settings.get("max_trend_areas", 4))
+    days = int(config["kpi"].get("window_days", 30))
+    cutoff = int(config["kpi"].get("long_stay_nights", 28))
 
-    # Hai chỉ số theo neighbourhood nằm trong cùng bảng KPI.
-    df = read_kpi(
-        kpi_path, area,
-        ["avg_reviews_30d", "pct_available_30d", "n_listings"],
-    )
+    if days != 30 or cutoff != 28:
+        raise ValueError( "Các tên KPI và hình yêu cầu window_days=30,long_stay_nights=28.")
 
+    if metric not in {"reviews", "availability"}:
+        raise ValueError(f"Chỉ số không hợp lệ: {metric}")
+
+    groups = [ ("under_28", "Tối thiểu < 28 đêm", "#0072B2", "o"), ("28plus", "Tối thiểu ≥ 28 đêm", "#D55E00", "s")]
+
+    bases = [
+        "sum_reviews_30d",
+        "n_reviews_30d",
+        "n_calendar_available",
+        "n_calendar_valid",
+        "n_listings"]
+
+    cols = [
+        f"{base}_{suffix}"
+        for suffix, _, _, _ in groups
+        for base in bases]
+
+    df = read_kpi(kpi_path, area, cols)
     df = df.loc[df["snapshot_date"].isin(snapshots)].copy()
 
-    require_data(df, "Không có KPI listings/calendar cho các snapshot trong config.")
+    if df.empty:
+        raise ValueError("Không có KPI thời gian cho các snapshot trong config.")
 
-    invalid_reviews = (
-        df["avg_reviews_30d"].notna()
-        & df["avg_reviews_30d"].lt(0)
-    )
+    if df[cols].isna().any().any() or df[cols].lt(0).any().any():
+        raise ValueError("Các cột tổng và mẫu số KPI thời gian phải là số không âm.")
 
-    if invalid_reviews.any():
-        raise ValueError("avg_reviews_30d không được âm.")
+    missing = set(snapshots) - set(df["snapshot_date"])
 
-    invalid_pct = (
-        df["pct_available_30d"].notna()
-        & ~df["pct_available_30d"].between(0, 100)
-    )
+    if missing:
+        raise ValueError(f"KPI thời gian thiếu snapshot: {sorted(missing)}")
 
-    if invalid_pct.any():
-        raise ValueError("pct_available_30d phải nằm trong khoảng 0–100%.")
-
-    all_areas = df[area].nunique()
-
-    # Chọn cùng các khu cho cả hai khung, đủ dữ liệu ở mọi snapshot.
-    df = df.loc[
-        df["n_listings"].ge(min_n)
-        & df["avg_reviews_30d"].notna()
-        & df["pct_available_30d"].notna()
-    ].copy()
-
-    stats = df.groupby(area).agg(
-        n_snapshots=("snapshot_date", "nunique"),
-        n_min=("n_listings", "min"),
-    )
-
-    stats = stats.loc[stats["n_snapshots"].eq(len(snapshots))].reset_index()
-    eligible = len(stats)
-
-    require_data(
-        stats,
-        f"Không có khu đủ {len(snapshots)} mốc với n >= {min_n}.",
-    )
-
-    # Ưu tiên khu có số listing tối thiểu lớn nhất qua các mốc.
-    stats = stats.sort_values(
-        ["n_min", area], ascending=[False, True]
-    ).head(max_n)
-
-    # Tính trực tiếp từ QA, không lấy trung bình các KPI khu đã làm tròn.
-    sample = sample_time_metrics(config, snapshots)
-
-    sample = sample.set_index("snapshot_date").reindex(snapshots)
+    # Cộng tử số và mẫu số của các khu trước khi tính toàn mẫu.
+    totals = df.groupby("snapshot_date")[cols].sum().reindex(snapshots)
 
     dates = pd.to_datetime(snapshots)
+    fig, ax = plt.subplots(figsize=(11, 6))
 
-    fig, axes = plt.subplots(
-        2, 1, figsize=(12, 8), sharex=True
-    )
+    for suffix, label, color, marker in groups:
+        n_listings = totals[f"n_listings_{suffix}"]
+        n_reviews = totals[f"n_reviews_30d_{suffix}"]
 
-    colors = ["#0072B2", "#D55E00", "#009E73", "#CC79A7"]
+        n_available = totals[f"n_calendar_available_{suffix}"]
+        n_calendar = totals[f"n_calendar_valid_{suffix}"]
 
-    # Mỗi neighbourhood dùng cùng màu trong cả hai khung.
-    for index, (name, _, n_min) in enumerate(
-        stats.itertuples(index=False, name=None)
-    ):
-        values = df.loc[df[area].eq(name)]
+        n_expected = n_listings * days
 
-        values = values.set_index("snapshot_date").reindex(snapshots)
+        if ( (n_reviews > n_listings).any()  or (n_available > n_calendar).any() or (n_calendar > n_expected).any()):
+            plt.close(fig)
+            raise ValueError(f"Tổng hoặc mẫu số không hợp lệ ở nhóm {suffix}.")
 
-        color = colors[index % len(colors)]
-        label = f"{name} (n≥{int(n_min)})"
+        if metric == "reviews":
+            numerator = totals[f"sum_reviews_30d_{suffix}"]
+            values = numerator / n_reviews.where(n_reviews > 0)
 
-        axes[0].plot(
-            dates,
-            values["avg_reviews_30d"],
-            marker="o",
-            color=color,
-            label=label,
-        )
+        else:
+            values = 100 * n_available / n_calendar.where(n_calendar > 0)
 
-        axes[1].plot(
-            dates,
-            values["pct_available_30d"],
-            marker="o",
-            color=color,
-        )
+        ax.plot(dates,values,marker=marker,color=color,linewidth=2,label=label)
+        # Tính giá trị của nhóm còn lại để đặt nhãn tránh chồng nhau.
+        other = "28plus" if suffix == "under_28" else "under_28"
 
-    # Đường nét đứt là kết quả của toàn bộ mẫu nhóm sau QA.
-    axes[0].plot(
-        dates,
-        sample["avg_reviews_30d"],
-        color="#222222",
-        linestyle="--",
-        marker="s",
-        linewidth=2,
-        label="Trung bình mẫu nhóm",
-    )
+        if metric == "reviews":
+            other_n = totals[f"n_reviews_30d_{other}"]
 
-    axes[1].plot(
-        dates,
-        sample["pct_available_30d"],
-        color="#222222",
-        linestyle="--",
-        marker="s",
-        linewidth=2,
-    )
+            other_values = (totals[f"sum_reviews_30d_{other}"]/ other_n.where(other_n > 0) )
 
-    # Ghi giá trị của đường mẫu nhóm tại từng mốc.
-    for date, value in zip(dates, sample["avg_reviews_30d"]):
-        if pd.notna(value):
-            axes[0].annotate(
-                f"{value:.2f}", (date, value),
-                xytext=(0, 7), textcoords="offset points",
-                ha="center", fontsize=8,
-            )
+        else:
+            other_n = totals[f"n_calendar_valid_{other}"]
 
-    for date, value in zip(dates, sample["pct_available_30d"]):
-        if pd.notna(value):
-            axes[1].annotate(
-                f"{value:.1f}%", (date, value),
-                xytext=(0, 7), textcoords="offset points",
-                ha="center", fontsize=8,
-            )
+            other_values = (100* totals[f"n_calendar_available_{other}"] / other_n.where(other_n > 0))
 
-    axes[0].set_title("Số review trung bình trong 30 ngày đã qua")
-    axes[0].set_ylabel("Review / listing / 30 ngày")
-    axes[0].set_ylim(bottom=0)
+        # Ghi giá trị và mẫu số tại từng snapshot.
+        for index, (date, value) in enumerate(zip(dates, values)):
+            if pd.isna(value):
+                continue
 
-    axes[1].set_title("Tỷ lệ ngày còn trống trong 30 ngày tới")
-    axes[1].set_ylabel("Ngày còn trống (%)")
-    axes[1].set_xlabel("Snapshot")
-    axes[1].set_ylim(0, 100)
-    axes[1].set_xticks(dates, snapshots, rotation=20)
+            if metric == "reviews":
+                annotation = (
+                    f"{value:.2f}\n"
+                    f"n={int(n_reviews.iloc[index])}")
 
-    for ax in axes:
-        ax.grid(axis="y", alpha=0.25)
+            else:
+                coverage = (
+                    100 * n_calendar.iloc[index] / n_expected.iloc[index]
+                    if n_expected.iloc[index]
+                    else float("nan"))
 
-    axes[0].legend(
-        title="Neighbourhood",
-        fontsize=8,
-        title_fontsize=9,
-        loc="upper left",
-        bbox_to_anchor=(1.01, 1),
-    )
+                annotation = (
+                    f"{value:.1f}%\n"
+                    f"n={int(n_listings.iloc[index])}; "
+                    f"phủ {coverage:.1f}%")
 
-    fig.suptitle(
-        "Hoạt động review và lịch còn trống theo snapshot",
-        fontsize=14,
-    )
+            other_value = other_values.iloc[index]
 
-    caption = (
-        f"Nguồn: Inside Airbnb; mẫu listing nhóm sau QA. "
-        f"Chọn tối đa {max_n} khu có n ≥ {min_n} ở đủ các mốc: "
-        f"{eligible}/{all_areas} khu đủ điều kiện.\n"
-        "Đường nét đứt: toàn bộ mẫu; tỷ lệ còn trống tính trên các "
-        "dòng listing-ngày hợp lệ trong cửa sổ 30 ngày, "
-        "không phải tỷ lệ đặt phòng."
-    )
+            if metric == "reviews":
+                # Hình review: đặt nhãn phía trên điểm để không che trục X.
+                above = True
+
+            elif pd.isna(other_value):
+                above = True
+
+            elif value == other_value:
+                # Nếu hai giá trị bằng nhau, đặt hai nhãn về hai phía.
+                above = suffix == "under_28"
+
+            else:
+                above = value > other_value
+
+            offset = (0, 10) if above else (0, -10)
+
+            ax.annotate(
+                annotation,
+                (date, value),
+                xytext=offset,
+                textcoords="offset points",
+                ha="center",
+                va="bottom" if above else "top",
+                fontsize=8,
+                color=color,
+                bbox={
+                    "facecolor": "white",
+                    "edgecolor": "none",
+                    "alpha": 0.8,
+                    "pad": 1})
+
+    if metric == "reviews":
+        ax.set_title("Review trung bình trong 30 ngày trước snapshot")
+        ax.set_ylabel("Review / listing / 30 ngày")
+        ax.set_ylim(bottom=0)
+
+        caption = (
+            "Nguồn: Inside Airbnb; mẫu nhóm sau QA và loại listing nghi vấn.\n"
+            "Nhóm theo minimum_nights tại từng snapshot; "
+            "n là số listing có review 30 ngày hợp lệ.")
+
+    else:
+        ax.set_title("Tỷ lệ ngày còn khả dụng trong 30 ngày sau snapshot")
+        ax.set_ylabel("Ngày còn khả dụng (%)")
+        ax.set_ylim(0, 100)
+
+        caption = (
+            "Nguồn: Inside Airbnb; mẫu nhóm sau QA và loại listing nghi vấn.\n"
+            "n là số listing trong nhóm; độ phủ = listing-ngày hợp lệ / (n × 30). "
+            "Không khả dụng không đồng nghĩa đã được đặt.")
+
+    ax.set_xlabel("Snapshot")
+    ax.set_xticks(dates, snapshots, rotation=20)
+    ax.margins(x=0.10)
+    ax.grid(axis="y", alpha=0.25)
+    ax.legend(title="Số đêm tối thiểu")
 
     return save_figure(fig, output_path, caption)
 
@@ -439,8 +367,7 @@ def plot_llm_by_neighbourhood(config, kpi_path, output_path):
         "pct_any_complaint",
         "pct_negative_amenities",
         "pct_negative_noise",
-        "pct_negative_cleanliness",
-    ]
+        "pct_negative_cleanliness"]
 
     # Đọc KPI theo neighbourhood để vẽ khung bên phải.
     df = read_kpi(kpi_path, area, ["n_llm_success"] + pct_columns)
@@ -463,21 +390,16 @@ def plot_llm_by_neighbourhood(config, kpi_path, output_path):
 
     selected = df.loc[
         df["n_llm_success"].ge(min_n)
-        & df[pct_columns].notna().all(axis=1)
-    ].copy()
+        & df[pct_columns].notna().all(axis=1)].copy()
 
     eligible_areas = len(selected)
 
     require_data(selected, f"Không có khu LLM nào đạt n >= {min_n}.")
 
     # Chọn khu theo số review, không chọn theo tỷ lệ phàn nàn.
-    selected = selected.sort_values(
-        ["n_llm_success", area], ascending=[False, True]
-    ).head(max_n)
+    selected = selected.sort_values(["n_llm_success", area], ascending=[False, True]).head(max_n)
 
-    selected = selected.sort_values(
-        ["n_llm_success", area], ascending=[True, True]
-    ).reset_index(drop=True)
+    selected = selected.sort_values(["n_llm_success", area], ascending=[True, True]).reset_index(drop=True)
 
     # Đọc kết quả LLM và listings QA để tính khen/chê trên toàn mẫu.
     processed = Path(config["paths"]["processed"])
@@ -489,8 +411,7 @@ def plot_llm_by_neighbourhood(config, kpi_path, output_path):
         "listing_id",
         "llm_status",
         "aspects_positive",
-        "aspects_negative",
-    ]
+        "aspects_negative"]
 
     llm = read_table(llm_path, required)
     llm = llm.loc[llm["snapshot_date"].astype(str).eq(snapshot)].copy()
@@ -504,17 +425,12 @@ def plot_llm_by_neighbourhood(config, kpi_path, output_path):
 
     flags = [col for col in llm.columns if col.startswith("llm_flag_")]
 
-    flag_text = llm[flags].astype("string").apply(
-        lambda col: col.str.strip().str.lower()
-    ).fillna("false")
+    flag_text = llm[flags].astype("string").apply(lambda col: col.str.strip().str.lower()).fillna("false")
 
     if not flag_text.isin(["true", "false"]).all().all():
         raise ValueError("Cờ llm_flag_* phải là True, False hoặc để trống.")
 
-    valid = (
-        llm["llm_status"].eq("success")
-        & ~flag_text.eq("true").any(axis=1)
-    )
+    valid = ( llm["llm_status"].eq("success") & ~flag_text.eq("true").any(axis=1))
 
     llm = llm.loc[valid].copy()
 
@@ -525,8 +441,7 @@ def plot_llm_by_neighbourhood(config, kpi_path, output_path):
     if sample_n != total_kpi_reviews:
         raise ValueError(
             f"Số review LLM hợp lệ ({sample_n}) không khớp KPI "
-            f"({total_kpi_reviews}). Hãy chạy lại bước KPI."
-        )
+            f"({total_kpi_reviews}). Hãy chạy lại bước KPI.")
 
     # JSON sai không được tự coi là danh sách rỗng.
     def parse_aspects(value):
@@ -534,9 +449,7 @@ def plot_llm_by_neighbourhood(config, kpi_path, output_path):
             parsed = json.loads(value)
 
         except (TypeError, json.JSONDecodeError) as error:
-            raise ValueError(
-                "Danh sách aspect trong llm_results.csv không hợp lệ."
-            ) from error
+            raise ValueError("Danh sách aspect trong llm_results.csv không hợp lệ.") from error
 
         if not isinstance(parsed, list):
             raise ValueError("Danh sách aspect phải là JSON array.")
@@ -549,15 +462,9 @@ def plot_llm_by_neighbourhood(config, kpi_path, output_path):
     positive = llm["aspects_positive"].map(parse_aspects)
     negative = llm["aspects_negative"].map(parse_aspects)
 
-    positive_pct = [
-        positive.map(lambda values: aspect in values).mean() * 100
-        for aspect in aspects
-    ]
+    positive_pct = [ positive.map(lambda values: aspect in values).mean() * 100  for aspect in aspects]
 
-    negative_pct = [
-        negative.map(lambda values: aspect in values).mean() * 100
-        for aspect in aspects
-    ]
+    negative_pct = [negative.map(lambda values: aspect in values).mean() * 100 for aspect in aspects]
 
     # Tên tiếng Việt đi kèm tên aspect trong dữ liệu.
     aspect_names = {
@@ -567,18 +474,11 @@ def plot_llm_by_neighbourhood(config, kpi_path, output_path):
         "value": "Giá trị (value)",
         "amenities": "Tiện nghi (amenities)",
         "noise": "Tiếng ồn (noise)",
-        "safety": "An toàn (safety)",
-    }
+        "safety": "An toàn (safety)",}
 
-    fig, axes = plt.subplots(
-        1, 2,
-        figsize=(18, max(7.5, len(selected) * 0.8 + 2.0)),
-        gridspec_kw={"width_ratios": [1.0, 1.45]},
-    )
+    fig, axes = plt.subplots(1, 2, figsize=(18, max(7.5, len(selected) * 0.8 + 2.0)), gridspec_kw={"width_ratios": [1.0, 1.45]})
 
-    # --------------------------------------------------
     # Khung trái: tỷ lệ khen/chê theo từng aspect.
-    # --------------------------------------------------
     positions = list(range(len(aspects)))
     bar_height = 0.36
 
@@ -587,24 +487,19 @@ def plot_llm_by_neighbourhood(config, kpi_path, output_path):
         positive_pct,
         height=bar_height,
         color="#0072B2",
-        label="Được khen",
-    )
+        label="Được khen")
 
     bars_negative = axes[0].barh(
         [y + bar_height / 2 for y in positions],
         negative_pct,
         height=bar_height,
         color="#D55E00",
-        label="Bị chê",
-    )
+        label="Bị chê")
 
     axes[0].bar_label(bars_positive, fmt="%.1f%%", padding=3, fontsize=8)
     axes[0].bar_label(bars_negative, fmt="%.1f%%", padding=3, fontsize=8)
 
-    axes[0].set_yticks(
-        positions,
-        [aspect_names.get(aspect, aspect) for aspect in aspects],
-    )
+    axes[0].set_yticks(positions, [aspect_names.get(aspect, aspect) for aspect in aspects])
 
     axes[0].invert_yaxis()
     axes[0].set_xlim(0, 110)
@@ -615,22 +510,17 @@ def plot_llm_by_neighbourhood(config, kpi_path, output_path):
     axes[0].legend(fontsize=8, loc="lower right")
     axes[0].grid(axis="x", alpha=0.2)
 
-    # --------------------------------------------------
     # Khung phải: tỷ lệ review có lời chê theo khu vực.
-    # --------------------------------------------------
+
     positions = list(range(len(selected)))
 
-    labels = [
-        f"{name} (n={int(n)})"
-        for name, n in zip(selected[area], selected["n_llm_success"])
-    ]
+    labels = [f"{name} (n={int(n)})"  for name, n in zip(selected[area], selected["n_llm_success"])]
 
     metrics = [
         ("pct_any_complaint", "Có ít nhất một lời chê", "#495057"),
         ("pct_negative_amenities", "Chê tiện nghi", "#D55E00"),
         ("pct_negative_noise", "Chê tiếng ồn", "#7B2CBF"),
-        ("pct_negative_cleanliness", "Chê vệ sinh", "#0072B2"),
-    ]
+        ("pct_negative_cleanliness", "Chê vệ sinh", "#0072B2")]
 
     bar_height = 0.18
 
@@ -642,18 +532,14 @@ def plot_llm_by_neighbourhood(config, kpi_path, output_path):
             selected[col],
             height=bar_height,
             color=color,
-            label=label,
-        )
+            label=label)
 
         axes[1].bar_label(bars, fmt="%.1f", padding=2, fontsize=7)
 
     # Trục tự mở rộng theo dữ liệu, không cố định cứng ở 25%.
     max_pct = float(selected[pct_columns].max().max())
 
-    upper = min(
-        110,
-        max(5, math.ceil((max_pct * 1.25 + 1) / 5) * 5),
-    )
+    upper = min(110,max(5, math.ceil((max_pct * 1.25 + 1) / 5) * 5))
 
     axes[1].set_xlim(0, upper)
     axes[1].set_yticks(positions, labels)
@@ -663,10 +549,7 @@ def plot_llm_by_neighbourhood(config, kpi_path, output_path):
     axes[1].legend(fontsize=8, loc="lower right")
     axes[1].grid(axis="x", alpha=0.2)
 
-    fig.suptitle(
-        f"Phản hồi trong mẫu review LLM — {snapshot}",
-        fontsize=14,
-    )
+    fig.suptitle(f"Phản hồi trong mẫu review LLM — {snapshot}",fontsize=14,)
 
     caption = (
         f"Nguồn: Inside Airbnb và kết quả LLM; "
@@ -674,8 +557,7 @@ def plot_llm_by_neighbourhood(config, kpi_path, output_path):
         f"Phải: tối đa {max_n} khu có n ≥ {min_n} review LLM hợp lệ; "
         f"{eligible_areas}/{total_areas} khu đạt điều kiện.\n"
         "Một review có thể nhắc nhiều aspect hoặc vừa khen vừa chê. "
-        "Các tỷ lệ ở khung phải có thể chồng lấn."
-    )
+        "Các tỷ lệ ở khung phải có thể chồng lấn.")
 
     return save_figure(fig, output_path, caption)
 
@@ -733,8 +615,7 @@ def plot_listing_locations(config, qa_paths, output_path):
     listings = listings.loc[
         listings["latitude"].between(-90, 90)
         & listings["longitude"].between(-180, 180)
-        & listings[area_col].ne("")
-    ].copy()
+        & listings[area_col].ne("")].copy()
 
     require_data(listings, f"Không có tọa độ listing hợp lệ ở {snapshot}.")
 
@@ -744,13 +625,9 @@ def plot_listing_locations(config, qa_paths, output_path):
 
     city = str(config["assignment"].get("area_city", config["city"]))
 
-    boxes = boxes.loc[
-        boxes["city"].astype("string").str.strip().str.casefold().eq(city.casefold())
-    ].copy()
+    boxes = boxes.loc[boxes["city"].astype("string").str.strip().str.casefold().eq(city.casefold())].copy()
 
-    boxes["analysis_area"] = (
-        boxes["analysis_area"].astype("string").str.strip().str.upper()
-    )
+    boxes["analysis_area"] = (boxes["analysis_area"].astype("string").str.strip().str.upper())
 
     for col in ("lon_min", "lat_min", "lon_max", "lat_max"):
         boxes[col] = pd.to_numeric(boxes[col], errors="coerce")
@@ -789,8 +666,7 @@ def plot_listing_locations(config, qa_paths, output_path):
         on=["snapshot_date", area_col],
         how="outer",
         validate="one_to_one",
-        indicator=True,
-    )
+        indicator=True)
 
     if not data["_merge"].eq("both").all():
         raise ValueError("Hai bảng KPI theo vùng không có cùng danh sách vùng.")
@@ -799,10 +675,7 @@ def plot_listing_locations(config, qa_paths, output_path):
     data = data.sort_values(area_col, ascending=False)
 
     # Bên trái là bản đồ; bên phải gồm hai trục riêng cho CAD và %.
-    fig, axes = plt.subplots(
-        1, 3, figsize=(17, 7.5),
-        gridspec_kw={"width_ratios": [1.6, 1.0, 0.9]},
-    )
+    fig, axes = plt.subplots(1, 3, figsize=(17, 7.5), gridspec_kw={"width_ratios": [1.6, 1.0, 0.9]})
 
     ax_map, ax_price, ax_stay = axes
         # Tải hoặc đọc GeoJSON ranh giới neighbourhood của snapshot bản đồ.
@@ -836,9 +709,7 @@ def plot_listing_locations(config, qa_paths, output_path):
                     boundaries.append(line)
 
     if not boundaries:
-        raise ValueError(
-            f"GeoJSON không có ranh giới Polygon hoặc MultiPolygon: {geo_path}"
-        )
+        raise ValueError(f"GeoJSON không có ranh giới Polygon hoặc MultiPolygon: {geo_path}")
 
     # Vẽ ranh giới neighbourhood phía dưới vùng A01–A08 và các listing.
     neighbourhood_lines = LineCollection(
@@ -846,51 +717,42 @@ def plot_listing_locations(config, qa_paths, output_path):
         colors="#8A8A8A",
         linewidths=0.45,
         alpha=0.65,
-        zorder=0,
-    )
+        zorder=0)
 
     # Giữ phạm vi bản đồ theo listing và các vùng A01–A08.
     ax_map.add_collection(neighbourhood_lines, autolim=False)
 
     # Vẽ đường bao các vùng hình chữ nhật.
     for row in boxes.itertuples(index=False):
+        lon_min = float(cast(float, row.lon_min))
+        lon_max = float(cast(float, row.lon_max))
+        lat_min = float(cast(float, row.lat_min))
+        lat_max = float(cast(float, row.lat_max))
+
+        area_name = str(row.analysis_area)
+
         ax_map.add_patch(
-            Rectangle(
-                (row.lon_min, row.lat_min),
-                row.lon_max - row.lon_min,
-                row.lat_max - row.lat_min,
-                fill=False,
-                edgecolor="#777777",
-                linewidth=0.8,
-                zorder=1) )
+            Rectangle((lon_min, lat_min),lon_max - lon_min,lat_max - lat_min,fill=False,
+                edgecolor="#777777",linewidth=0.8,zorder=1))
 
         ax_map.text(
-            (row.lon_min + row.lon_max) / 2,
-            (row.lat_min + row.lat_max) / 2,
-            row.analysis_area,
+            (lon_min + lon_max) / 2,
+            (lat_min + lat_max) / 2,
+            area_name,
             fontsize=8,
             ha="center",
             color="#333333",
-            bbox={"facecolor": "white", "edgecolor": "none", "alpha": 0.7},
-            zorder=4,
-        )
+            bbox={
+                "facecolor": "white",
+                "edgecolor": "none",
+                "alpha": 0.7},zorder=4)
 
     # Chia listing thành ba nhóm màu theo giá.
         # Mỗi nhóm có màu và ký hiệu riêng để dễ phân biệt.
     groups = [
-        (
-            listings["price_valid"] & listings["price_clean"].le(sample_median),
-            "#0055B3", "o", 18, 0.80, "Giá ≤ trung vị mẫu",
-        ),
-        (
-            listings["price_valid"] & listings["price_clean"].gt(sample_median),
-            "#D55E00", "^", 22, 0.80, "Giá > trung vị mẫu",
-        ),
-        (
-            ~listings["price_valid"],
-            "#222222", "x", 36, 0.95, "Giá thiếu/không hợp lệ",
-        ),
-    ]
+        (listings["price_valid"] & listings["price_clean"].le(sample_median), "#0055B3", "o", 18, 0.80, "Giá ≤ trung vị mẫu"),
+        (listings["price_valid"] & listings["price_clean"].gt(sample_median), "#D55E00", "^", 22, 0.80, "Giá > trung vị mẫu"),
+        (~listings["price_valid"], "#222222", "x", 36, 0.95, "Giá thiếu/không hợp lệ")]
 
     for mask, color, marker, size, opacity, label in groups:
         group = listings.loc[mask]
@@ -902,8 +764,7 @@ def plot_listing_locations(config, qa_paths, output_path):
             marker=marker,
             color=color,
             label=f"{label} (n={len(group)})",
-            zorder=3,
-        )
+            zorder=3)
 
     ax_map.autoscale_view()
 
@@ -959,8 +820,7 @@ def plot_listing_locations(config, qa_paths, output_path):
         "Đường xám mảnh: ranh giới neighbourhood từ GeoJSON; "
         "hình chữ nhật A01–A08: vùng phân tích được phân công.\n"
         "Màu theo trung vị giá của mẫu nhóm; n ở biểu đồ giá là số giá hợp lệ. "
-        "Tỷ lệ ≥ 28 dùng số listing có số đêm tối thiểu hợp lệ."
-    )
+        "Tỷ lệ ≥ 28 dùng số listing có số đêm tối thiểu hợp lệ.")
 
     return save_figure(fig, output_path, caption)
 
@@ -974,8 +834,7 @@ def plot_llm_evaluation_comparison(config, summary_path, output_path):
     metrics = [
         ("sentiment", "accuracy", "Cảm xúc\nAccuracy"),
         ("aspects_positive", "micro_f1", "Aspect tích cực\nMicro F1"),
-        ("aspects_negative", "micro_f1", "Aspect tiêu cực\nMicro F1"),
-    ]
+        ("aspects_negative", "micro_f1", "Aspect tiêu cực\nMicro F1")]
 
     methods = ("llm", "baseline")
     values = {method: [] for method in methods}
@@ -986,31 +845,20 @@ def plot_llm_evaluation_comparison(config, summary_path, output_path):
             selected = df.loc[
                 df["method"].eq(method)
                 & df["task"].eq(task)
-                & df["metric"].eq(metric)
-            ]
+                & df["metric"].eq(metric)]
 
             if len(selected) != 1:
-                raise ValueError(
-                    f"Cần đúng một dòng đánh giá: {method}, {task}, {metric}."
-                )
+                raise ValueError( f"Cần đúng một dòng đánh giá: {method}, {task}, {metric}.")
 
-            value = pd.to_numeric(
-                selected["value"], errors="coerce"
-            ).iloc[0]
+            value = pd.to_numeric(selected["value"], errors="coerce").iloc[0]
 
-            n = pd.to_numeric(
-                selected["n_reviews"], errors="coerce"
-            ).iloc[0]
+            n = pd.to_numeric(selected["n_reviews"], errors="coerce").iloc[0]
 
             if pd.isna(value) or not math.isfinite(float(value)) or not 0 <= value <= 1:
-                raise ValueError(
-                    f"Giá trị {method}/{task}/{metric} phải nằm trong [0, 1]."
-                )
+                raise ValueError( f"Giá trị {method}/{task}/{metric} phải nằm trong [0, 1].")
 
             if pd.isna(n) or not math.isfinite(float(n)) or n <= 0 or n % 1 != 0:
-                raise ValueError(
-                    f"n_reviews không hợp lệ cho {method}/{task}/{metric}."
-                )
+                raise ValueError( f"n_reviews không hợp lệ cho {method}/{task}/{metric}.")
 
             # Chuyển từ khoảng 0–1 sang phần trăm.
             values[method].append(float(value) * 100)
@@ -1028,14 +876,7 @@ def plot_llm_evaluation_comparison(config, summary_path, output_path):
     fig, ax = plt.subplots(figsize=(10.5, 6))
 
     # Cột LLM.
-    bars_llm = ax.bar(
-        [x - width / 2 for x in positions],
-        values["llm"],
-        width=width,
-        color="#0072B2",
-        label=f"LLM ({model})",
-        zorder=3,
-    )
+    bars_llm = ax.bar( [x - width / 2 for x in positions],values["llm"],width=width,color="#0072B2",label=f"LLM ({model})", zorder=3)
 
     # Cột baseline.
     bars_baseline = ax.bar(
@@ -1044,16 +885,12 @@ def plot_llm_evaluation_comparison(config, summary_path, output_path):
         width=width,
         color="#D55E00",
         label="Baseline từ khóa",
-        zorder=3,
-    )
+        zorder=3)
 
     ax.bar_label(bars_llm, fmt="%.1f%%", padding=3, fontsize=9)
     ax.bar_label(bars_baseline, fmt="%.1f%%", padding=3, fontsize=9)
 
-    ax.set_xticks(
-        positions,
-        [label for _, _, label in metrics],
-    )
+    ax.set_xticks(positions,[label for _, _, label in metrics] )
 
     ax.set_ylabel("Giá trị chỉ số (%)")
     ax.set_ylim(0, 110)
@@ -1063,17 +900,13 @@ def plot_llm_evaluation_comparison(config, summary_path, output_path):
     ax.legend(fontsize=9, loc="upper right")
     ax.set_title("Accuracy cảm xúc và Micro F1 theo aspect", fontsize=11)
 
-    fig.suptitle(
-        f"So sánh LLM và baseline trên {sample_n} review gán nhãn tay",
-        fontsize=14,
-    )
+    fig.suptitle(f"So sánh LLM và baseline trên {sample_n} review gán nhãn tay", fontsize=14)
 
     caption = (
         f"Nguồn: reports/evaluation_summary.csv; "
         f"n={sample_n} review gán nhãn tay.\n"
         "Accuracy và Micro F1 đánh giá các nhiệm vụ khác nhau; "
-        "cần diễn giải cùng phân bố nhãn và kết quả phân tích lỗi."
-    )
+        "cần diễn giải cùng phân bố nhãn và kết quả phân tích lỗi.")
 
     return save_figure(fig, output_path, caption)
 
@@ -1096,22 +929,23 @@ def run_viz(config, kpi_paths, qa_paths=None):
     paths = {}
 
     paths["price"] = plot_price_by_neighbourhood(config, kpi_paths["price"],output_dir / "price_by_neighbourhood.png",qa_paths,)
-    paths["reviews_30d"] = plot_reviews_30d_over_time( config, kpi_paths["listings_calendar"], output_dir / "reviews_30d_over_time.png")
+    paths["reviews_30d"] = plot_time_groups(
+        config,
+        kpi_paths["listings_calendar"],output_dir / "reviews_30d_over_time.png","reviews")
+    paths["availability"] = plot_time_groups(
+        config,
+        kpi_paths["listings_calendar"],output_dir / "availability_over_time.png","availability")
     paths["llm"] = plot_llm_by_neighbourhood(config, kpi_paths["llm"], output_dir / "llm_by_neighbourhood.png")
     evaluation_summary = Path(config["paths"]["reports"]) / "evaluation_summary.csv"
 
-    paths["llm_evaluation"] = plot_llm_evaluation_comparison(
-        config,
+    paths["llm_evaluation"] = plot_llm_evaluation_comparison(config,
         evaluation_summary,
-        output_dir / "llm_evaluation_comparison.png",
-    )
+        output_dir / "llm_evaluation_comparison.png")
 
     if settings.get("draw_map", True):
         if qa_paths is None:
             raise ValueError("Cần qa_paths để vẽ vị trí listing.")
 
-        paths["locations"] = plot_listing_locations(
-            config, qa_paths, output_dir / "listings_by_analysis_area.png"
-        )
+        paths["locations"] = plot_listing_locations(config, qa_paths, output_dir / "listings_by_analysis_area.png")
 
     return paths

@@ -52,76 +52,352 @@ def _round(df, cols, digits=2):
     # làm tròn 2 số cho dễ nhìn
     df[cols] = df[cols].round(digits)
     return df
+def temporal_listings(listings):
+    """
+    Chọn mẫu listing dùng cho KPI thời gian.
 
+    Listing nghi vấn không hoạt động:
+    availability_365 = 0 và number_of_reviews_ltm = 0.
+    """
+
+    required = {
+        "availability_365",
+        "number_of_reviews_ltm",
+        "minimum_nights_clean",
+        "number_of_reviews_l30d_clean",
+    }
+
+    missing = required - set(listings.columns)
+
+    if missing:
+        raise ValueError(
+            f"Listings QA thiếu các cột {sorted(missing)}; hãy chạy lại QA."
+        )
+
+    base = listings.copy()
+
+    availability = pd.to_numeric(base["availability_365"], errors="coerce")
+    reviews = pd.to_numeric(base["number_of_reviews_ltm"], errors="coerce")
+
+    availability = availability.replace(
+        [float("inf"), -float("inf")], float("nan")
+    )
+
+    reviews = reviews.replace(
+        [float("inf"), -float("inf")], float("nan")
+    )
+
+    # Chỉ xác định trạng thái khi cả hai giá trị hợp lệ.
+    valid_availability = (
+        availability.between(0, 366) & availability.mod(1).eq(0)
+    )
+
+    valid_reviews = reviews.ge(0) & reviews.mod(1).eq(0)
+
+    known = (valid_availability & valid_reviews).fillna(False)
+
+    base["_suspected_inactive"] = (
+        known & availability.eq(0) & reviews.eq(0)
+    )
+
+    # Thiếu hoặc sai dữ liệu: chưa xác định, không tự loại.
+    base["_inactive_unknown"] = ~known
+
+    base["minimum_nights_clean"] = pd.to_numeric(
+        base["minimum_nights_clean"], errors="coerce"
+    )
+
+    base["number_of_reviews_l30d_clean"] = pd.to_numeric(
+        base["number_of_reviews_l30d_clean"], errors="coerce"
+    )
+
+    active = base.loc[~base["_suspected_inactive"]].copy()
+
+    return base, active
+
+
+def temporal_calendar(path, active, snapshot, window_days, area):
+    """Chọn calendar hợp lệ từ snapshot + 1 đến snapshot + window_days."""
+
+    cols = ["listing_id", "date", "available"] + CALENDAR_BAD
+
+    calendar = pd.read_csv(
+        path,
+        usecols=lambda col: col in cols,
+        dtype={"listing_id": "string"},
+        low_memory=False,
+    )
+
+    missing = set(cols) - set(calendar.columns)
+
+    if missing:
+        raise ValueError(
+            f"{snapshot}: calendar QA thiếu cột {sorted(missing)}; "
+            "hãy chạy lại QA."
+        )
+
+    # Chuẩn hóa cờ để chuỗi "False" không bị hiểu nhầm là True.
+    flags = calendar[CALENDAR_BAD].astype("string").apply(
+        lambda col: col.str.strip().str.lower()
+    )
+
+    if not flags.isin(["true", "false"]).all().all():
+        raise ValueError(
+            f"{snapshot}: cờ QA calendar phải có giá trị True hoặc False."
+        )
+
+    calendar = calendar.loc[~flags.eq("true").any(axis=1)].copy()
+
+    calendar["date"] = pd.to_datetime(calendar["date"], errors="coerce")
+    calendar["listing_id"] = calendar["listing_id"].str.strip()
+
+    start = pd.Timestamp(snapshot) + pd.Timedelta(days=1)
+    end = start + pd.Timedelta(days=window_days - 1)
+
+    available = calendar["available"].astype("string").str.strip().str.lower()
+
+    mask = calendar["date"].between(start, end) & available.isin(["t", "f"])
+
+    calendar = calendar.loc[mask].copy()
+    calendar["is_av"] = available.loc[mask].eq("t")
+
+    # Chỉ giữ calendar của các listing thuộc mẫu KPI thời gian.
+    lookup = active[["id", area, "minimum_nights_clean"]].rename(
+        columns={"id": "listing_id"}
+    )
+
+    calendar = calendar.merge(
+        lookup,
+        on="listing_id",
+        how="inner",
+        validate="many_to_one",
+    )
+
+    return calendar, start, end
 
 def kpi_listings_calendar(config, qa_paths):
+    """Tính KPI listings/calendar và tách theo số đêm tối thiểu."""
+
     cf = _cfg(config)
-    AREA, WINDOW_DAYS, LONG_STAY = cf["area"], cf["window"], cf["long_stay"]
+    area = cf["area"]
+    window_days = cf["window"]
+    cutoff = cf["long_stay"]
+
+    # Tên các cột hiện tại được đặt theo 30 ngày và ngưỡng 28 đêm.
+    if window_days != 30 or cutoff != 28:
+        raise ValueError(
+            "Tên cột KPI yêu cầu window_days=30 và long_stay_nights=28."
+        )
+
     rows = []
-    # lặp từng mốc, mỗi mốc ra 1 bảng theo khu rồi nối lại
+
     for snapshot in config["snapshots"]:
         paths = qa_paths.get(snapshot, {})
-        if "listings" not in paths or "calendar" not in paths:
-            continue
 
-        lst = _valid_listings(paths["listings"], AREA)
-        lst["id"] = lst["id"].astype("int64")
+        if not {"listings", "calendar"} <= set(paths):
+            raise ValueError(f"{snapshot}: thiếu listings hoặc calendar QA.")
 
-        # Chỉ loại điểm đánh giá không hợp lệ khỏi KPI điểm;
-        # không loại cả listing khỏi các KPI khác.
-        rating_flag = "qa_range_review_scores_rating"
+        base = _valid_listings(paths["listings"], area)
+        base["id"] = base["id"].astype("string").str.strip()
 
-        if rating_flag not in lst.columns:
-            raise ValueError(f"Thiếu cờ QA bắt buộc: {rating_flag}")
+        required = {"review_scores_rating", "qa_range_review_scores_rating"}
+        missing = required - set(base.columns)
 
-        flag_text = lst[rating_flag].astype("string").str.strip().str.lower()
+        if missing:
+            raise ValueError(
+                f"{snapshot}: listings QA thiếu cột {sorted(missing)}."
+            )
 
-        if not flag_text.isin(["true", "false"]).all():
-            raise ValueError(f"Cờ {rating_flag} phải có giá trị True hoặc False.")
+        # Điểm review chỉ loại giá trị điểm không hợp lệ.
+        rating_flag = (
+            base["qa_range_review_scores_rating"]
+            .astype("string")
+            .str.strip()
+            .str.lower()
+        )
 
-        rating = pd.to_numeric(lst["review_scores_rating"], errors="coerce")
-        lst["review_scores_rating_clean"] = rating.mask(flag_text.eq("true"))
+        if not rating_flag.isin(["true", "false"]).all():
+            raise ValueError(
+                "Cờ qa_range_review_scores_rating phải là True hoặc False."
+            )
 
-        # calendar: chỉ lấy 30 ngày đầu (tính từ ngày nhỏ nhất trong file,
-        # vì mốc cũ lịch bắt đầu đúng ngày chụp, mốc mới thì ngày sau)
-        cal = pd.read_csv(paths["calendar"], usecols=lambda c: c in ["listing_id", "date", "available"] + CALENDAR_BAD)
-        cal = cal[~_bad(cal, CALENDAR_BAD)]
-        cal["date"] = pd.to_datetime(cal["date"], errors="coerce")
-        start = cal["date"].min()
-        cal = cal[cal["date"].between(start, start + pd.Timedelta(days=WINDOW_DAYS - 1))]
-        cal = cal[cal["listing_id"].isin(lst["id"])]
-        # available = "t" là còn trống
-        cal["is_av"] = cal["available"].astype(str).str.lower().eq("t")
-        cal = cal.merge(lst[["id", AREA]], left_on="listing_id", right_on="id")
-        # % ngày còn trống = trung bình của cột True/False x 100
-        pct_av = cal.groupby(AREA)["is_av"].mean().mul(100).rename("pct_available_30d")
+        rating = pd.to_numeric(base["review_scores_rating"], errors="coerce")
 
-        # các chỉ số còn lại tính từ listings
-        g = lst.groupby(AREA)
+        base["review_scores_rating_clean"] = rating.mask(
+            rating_flag.eq("true")
+        )
+
+        # base: mẫu listings sau QA.
+        # active: mẫu dùng cho KPI thời gian, đã loại listing nghi vấn.
+        base, active = temporal_listings(base)
+
+        g = base.groupby(area)
+        tg = active.groupby(area)
+
+        # Các KPI này vẫn dùng mẫu listings sau QA ban đầu.
         out = pd.DataFrame({
             "n_listings": g.size(),
-            "avg_reviews_30d": g["number_of_reviews_l30d"].mean(),
-            # tỉ lệ listing có min nights >= 28, bỏ ô NaN
+
             "pct_min_nights_28plus": g["minimum_nights_clean"].apply(
-                lambda s: s.dropna().ge(LONG_STAY).mean() * 100 if s.notna().any() else float("nan")),
+                lambda s: s.dropna().ge(cutoff).mean() * 100
+                if s.notna().any()
+                else float("nan")
+            ),
+
             "median_minimum_nights": g["minimum_nights_clean"].median(),
             "avg_review_score": g["review_scores_rating_clean"].mean(),
-        }).join(pct_av)
+
+            "n_ghost_excluded": g["_suspected_inactive"].sum(),
+            "n_ghost_unknown": g["_inactive_unknown"].sum(),
+        })
+
+        # KPI review và calendar dùng mẫu active.
+        out["n_temporal_listings"] = tg.size().reindex(
+            out.index, fill_value=0
+        )
+
+        out["avg_reviews_30d"] = tg["number_of_reviews_l30d_clean"].mean()
+
+        out["n_reviews_30d_valid"] = (
+            tg["number_of_reviews_l30d_clean"]
+            .count()
+            .reindex(out.index, fill_value=0)
+        )
+
+        out["n_min_nights_unknown"] = (
+            active["minimum_nights_clean"]
+            .isna()
+            .groupby(active[area])
+            .sum()
+            .reindex(out.index, fill_value=0)
+        )
+
+        # Calendar trong 30 ngày sau snapshot.
+        cal, start, end = temporal_calendar(
+            paths["calendar"], active, snapshot, window_days, area
+        )
+
+        cg = cal.groupby(area)
+
+        out["pct_available_30d"] = cg["is_av"].mean() * 100
+
+        out["n_calendar_days_valid"] = cg.size().reindex(
+            out.index, fill_value=0
+        )
+
+        out["n_calendar_days_expected"] = (
+            out["n_temporal_listings"] * window_days
+        )
+
+        expected_all = out["n_calendar_days_expected"].where(
+            out["n_calendar_days_expected"] > 0
+        )
+
+        out["pct_calendar_coverage_30d"] = (
+            out["n_calendar_days_valid"] / expected_all * 100
+        )
+
+        # Tách KPI review và calendar thành hai nhóm.
+        groups = [
+            ("under_28", active["minimum_nights_clean"].lt(cutoff)),
+            ("28plus", active["minimum_nights_clean"].ge(cutoff)),
+        ]
+
+        for label, mask in groups:
+            subset = active.loc[mask]
+            review_group = subset.groupby(area)["number_of_reviews_l30d_clean"]
+
+            out[f"n_listings_{label}"] = (
+                subset.groupby(area).size().reindex(out.index, fill_value=0)
+            )
+
+            # Giữ tổng và mẫu số để vẽ toàn mẫu chính xác.
+            out[f"sum_reviews_30d_{label}"] = (
+                review_group.sum().reindex(out.index, fill_value=0)
+            )
+
+            out[f"n_reviews_30d_{label}"] = (
+                review_group.count().reindex(out.index, fill_value=0)
+            )
+
+            out[f"avg_reviews_30d_{label}"] = review_group.mean()
+
+            if label == "under_28":
+                calendar_mask = cal["minimum_nights_clean"].lt(cutoff)
+            else:
+                calendar_mask = cal["minimum_nights_clean"].ge(cutoff)
+
+            calendar_group = cal.loc[calendar_mask].groupby(area)["is_av"]
+
+            out[f"n_calendar_available_{label}"] = (
+                calendar_group.sum().reindex(out.index, fill_value=0)
+            )
+
+            out[f"n_calendar_valid_{label}"] = (
+                calendar_group.size().reindex(out.index, fill_value=0)
+            )
+
+            valid_days = out[f"n_calendar_valid_{label}"].where(
+                out[f"n_calendar_valid_{label}"] > 0
+            )
+
+            out[f"pct_available_30d_{label}"] = (
+                out[f"n_calendar_available_{label}"] / valid_days * 100
+            )
+
+            expected_days = out[f"n_listings_{label}"] * window_days
+
+            out[f"pct_calendar_coverage_{label}"] = (
+                out[f"n_calendar_valid_{label}"]
+                / expected_days.where(expected_days > 0)
+                * 100
+            )
+
+        out["calendar_window_start"] = start.strftime("%Y-%m-%d")
+        out["calendar_window_end"] = end.strftime("%Y-%m-%d")
+
         out.insert(0, "snapshot_date", snapshot)
         rows.append(out.reset_index())
 
-    # nối 4 mốc, xếp cột đúng thứ tự trong file ý tưởng
+    if not rows:
+        raise ValueError("Không có snapshot để tính KPI listings/calendar.")
+
     res = pd.concat(rows, ignore_index=True)
 
-    res = res[["snapshot_date", AREA, "n_listings", "avg_reviews_30d",
-        "pct_available_30d", "pct_min_nights_28plus",
-        "median_minimum_nights", "avg_review_score"]]
-
-    # Hai tỷ lệ cùng dùng mẫu số là listing có số đêm tối thiểu hợp lệ.
     res["pct_min_nights_under_28"] = 100 - res["pct_min_nights_28plus"]
 
-    return _round(res, ["avg_reviews_30d", "pct_available_30d", "pct_min_nights_28plus",
-                        "avg_review_score", "pct_min_nights_under_28"])
+    # Giữ các cột cũ ở đầu bảng để tương thích với các phần khác.
+    old_columns = [
+        "snapshot_date",
+        area,
+        "n_listings",
+        "avg_reviews_30d",
+        "pct_available_30d",
+        "pct_min_nights_28plus",
+        "median_minimum_nights",
+        "avg_review_score",
+        "pct_min_nights_under_28",
+    ]
+
+    res = res[old_columns + [col for col in res.columns if col not in old_columns]]
+
+    rounding = [
+        "avg_reviews_30d",
+        "pct_available_30d",
+        "pct_min_nights_28plus",
+        "avg_review_score",
+        "pct_min_nights_under_28",
+        "pct_calendar_coverage_30d",
+    ]
+
+    for label in ["under_28", "28plus"]:
+        rounding.extend([
+            f"avg_reviews_30d_{label}",
+            f"pct_available_30d_{label}",
+            f"pct_calendar_coverage_{label}",
+        ])
+
+    return _round(res, rounding)
 
 
 def kpi_price(config, qa_paths):
