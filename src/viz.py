@@ -394,7 +394,9 @@ def plot_llm_by_neighbourhood(config, kpi_path, output_path):
 
     eligible_areas = len(selected)
 
-    require_data(selected, f"Không có khu LLM nào đạt n >= {min_n}.")
+    if selected.empty:
+        print(f"Bỏ qua biểu đồ LLM: không có khu nào đạt n >= {min_n}.")
+        return None
 
     # Chọn khu theo số review, không chọn theo tỷ lệ phàn nàn.
     selected = selected.sort_values(["n_llm_success", area], ascending=[False, True]).head(max_n)
@@ -910,7 +912,7 @@ def plot_llm_evaluation_comparison(config, summary_path, output_path):
 
     return save_figure(fig, output_path, caption)
 
-def run_viz(config, kpi_paths, qa_paths=None):
+def run_viz(config, kpi_paths, qa_paths=None, evaluation_path=None):
     """Đọc KPI, tạo hình vào figures và trả dict đường dẫn."""
 
     output_dir = Path(config["paths"]["figures"])
@@ -922,7 +924,7 @@ def run_viz(config, kpi_paths, qa_paths=None):
         if key in settings and int(settings[key]) <= 0:
             raise ValueError(f"viz.{key} phải là số dương.")
 
-    for key in ["price", "listings_calendar", "llm"]:
+    for key in ["price", "listings_calendar"]:
         if key not in kpi_paths:
             raise ValueError(f"kpi_paths thiếu khóa {key}.")
 
@@ -935,12 +937,17 @@ def run_viz(config, kpi_paths, qa_paths=None):
     paths["availability"] = plot_time_groups(
         config,
         kpi_paths["listings_calendar"],output_dir / "availability_over_time.png","availability")
-    paths["llm"] = plot_llm_by_neighbourhood(config, kpi_paths["llm"], output_dir / "llm_by_neighbourhood.png")
-    evaluation_summary = Path(config["paths"]["reports"]) / "evaluation_summary.csv"
+    if "llm" in kpi_paths:
+        llm_figure = plot_llm_by_neighbourhood(config, kpi_paths["llm"], output_dir / "llm_by_neighbourhood.png")
+        if llm_figure is not None:
+            paths["llm"] = llm_figure
+    else:
+        print("Bỏ qua biểu đồ LLM: không có KPI LLM hợp lệ.")
 
-    paths["llm_evaluation"] = plot_llm_evaluation_comparison(config,
-        evaluation_summary,
-        output_dir / "llm_evaluation_comparison.png")
+    if evaluation_path is not None:
+        paths["llm_evaluation"] = plot_llm_evaluation_comparison(config, evaluation_path, output_dir / "llm_evaluation_comparison.png")
+    else:
+        print("Bỏ qua biểu đồ đánh giá: không có kết quả evaluate cho lần chạy này.")
 
     if settings.get("draw_map", True):
         if qa_paths is None:

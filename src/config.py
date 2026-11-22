@@ -74,8 +74,32 @@ def load_config(config_path):
 
     if len(snapshots) != len(set(snapshots)):
         raise ValueError("Duplicate snapshot dates.")
-
     config["snapshots"] = snapshots
+
+    snapshot_fields = [
+    ("kpi", "price_snapshot"),
+    ("kpi", "llm_snapshot"),
+    ("viz", "map_snapshot"),
+    ("prepare", "snapshot"),
+]
+
+    for section, key in snapshot_fields:
+        settings = config.setdefault(section, {})
+
+        if not isinstance(settings, dict):
+            raise ValueError(f"Config section must be a mapping: {section}")
+
+        value = settings.get(key)
+
+        try:
+            selected = max(snapshots) if value is None else date.fromisoformat(str(value)).isoformat()
+        except ValueError as error:
+            raise ValueError(f"Invalid date for {section}.{key}: {value}") from error
+
+        if selected not in snapshots:
+            raise ValueError(f"{section}.{key}={selected} không thuộc danh sách snapshots.")
+
+        settings[key] = selected
 
     for section in ("inputs", "paths"):
         for name, value in config[section].items():

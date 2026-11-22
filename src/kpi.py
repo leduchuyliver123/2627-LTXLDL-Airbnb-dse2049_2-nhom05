@@ -354,6 +354,9 @@ def kpi_llm(config, qa_paths, llm_path):
     AREA, snapshot = cf["area"], cf["llm_snap"]
     llm = pd.read_csv(llm_path, low_memory=False)
     llm = llm[llm["snapshot_date"].astype(str) == snapshot].copy()
+    # Không có kết quả thành công tại snapshot được chọn.
+    if llm.empty or not llm["llm_status"].eq("success").any():
+        return None
 
     # Lấy khu vực của review từ listing tương ứng.
     lst = _valid_listings(qa_paths[snapshot]["listings"], AREA)
@@ -395,6 +398,9 @@ def kpi_llm(config, qa_paths, llm_path):
         "n_any_complaint": g["any_complaint"].sum().astype(int),
         "n_negative_amenities": g["neg_amenities"].sum().astype(int),
         "n_negative_noise": g["neg_noise"].sum().astype(int),})
+    # Có thể có kết quả success nhưng tất cả đều bị loại bởi cờ hoặc không ghép được vùng.
+    if out["n_llm_success"].sum() == 0:
+        return None
 
     # Không chia cho 0 khi khu vực không có kết quả LLM hợp lệ.
     ok = out["n_llm_success"].where(out["n_llm_success"] > 0)
@@ -422,38 +428,49 @@ def kpi_llm(config, qa_paths, llm_path):
 
 
 def run_kpi(config, qa_paths, llm_path):
-    """Tính KPI theo neighbourhood và theo analysis_area."""
+    """Tính và lưu KPI theo neighbourhood và analysis_area."""
 
     out_dir = Path(config["paths"]["processed"])
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    # Tạo bản sao cấu hình để nhóm theo analysis_area.
-    # Không thay đổi config gốc đang được dùng cho các bước khác.
     area_col = config.get("kpi", {}).get("analysis_area_col", "analysis_area")
 
     area_config = {
         **config,
         "kpi": {
             **config.get("kpi", {}),
-            "area_col": area_col}}
-
-    tables = {
-        # Các bảng cũ theo neighbourhood_cleansed.
-        "listings_calendar": kpi_listings_calendar(config, qa_paths),
-        "price": kpi_price(config, qa_paths),
-        "llm": kpi_llm(config, qa_paths, llm_path),
-
-        # Các bảng mới theo analysis_area.
-        "listings_calendar_by_analysis_area": kpi_listings_calendar(area_config, qa_paths),
-        "price_by_analysis_area": kpi_price(area_config, qa_paths),
-        "llm_by_analysis_area": kpi_llm(area_config, qa_paths, llm_path),}
+            "area_col": area_col,}}
 
     paths = {}
-    for name, df in tables.items():
+
+    def save_kpi(name, df):
         path = out_dir / f"kpi_{name}.csv"
         df.sort_values(list(df.columns[:2])).to_csv(path, index=False, encoding="utf-8-sig")
-
         paths[name] = path
         print(f"KPI {name}: {len(df)} dòng -> {path}")
+
+    # Các KPI không phụ thuộc kết quả LLM.
+    save_kpi("listings_calendar", kpi_listings_calendar(config, qa_paths))
+    save_kpi("price", kpi_price(config, qa_paths))
+    save_kpi("listings_calendar_by_analysis_area", kpi_listings_calendar(area_config, qa_paths))
+    save_kpi("price_by_analysis_area", kpi_price(area_config, qa_paths))
+
+    # Chỉ tính KPI LLM nếu được truyền đường dẫn kết quả.
+    if llm_path is None:
+        print("Bỏ qua KPI LLM: không được truyền đường dẫn kết quả LLM.")
+        return paths
+
+    llm_kpi = kpi_llm(config, qa_paths, llm_path)
+    llm_area_kpi = kpi_llm(area_config, qa_paths, llm_path)
+
+    if llm_kpi is None:
+        print("Bỏ qua KPI LLM theo neighbourhood: không có review hợp lệ.")
+    else:
+        save_kpi("llm", llm_kpi)
+
+    if llm_area_kpi is None:
+        print("Bỏ qua KPI LLM theo analysis_area: không có review hợp lệ.")
+    else:
+        save_kpi("llm_by_analysis_area", llm_area_kpi)
 
     return paths

@@ -239,6 +239,7 @@ def download_snapshots(config, force=False):
                 try:
                     result = download_file(session, url, destination, required_columns, timeout, force=force)
                     record.update(result)
+                    
                     print(f"  {record['status']}: {record['bytes']} bytes", flush=True)
 
                 except _DOWNLOAD_ERRORS as error:
@@ -453,6 +454,16 @@ def filter_downloads(config, download_results, assigned):
         try:
             result = filter_file(config, item, assigned, chunksize)
             record.update(result)
+            assigned_ids = assigned["review_ids"] if item["table"] == "reviews" else assigned["listing_ids"]
+
+            record["assigned_ids_count"] = len(assigned_ids)
+            record["present_ids_count"] = result["unique_ids"]
+            record["missing_ids_count"] = result["missing_ids_count"]
+            if item["table"] == "reviews":
+                record["llm_ids_expected"] = len(assigned["llm_ids"])
+                record["manual_ids_expected"] = len(assigned["manual_ids"])
+            
+
 
             print(f"  kept={result['kept_rows']}, missing_ids={result['missing_ids_count']}, "
                 f"duplicate_keys={result['duplicate_keys']}",flush=True)
@@ -486,14 +497,24 @@ def filter_downloads(config, download_results, assigned):
         raise ValueError("Filtering failed. Check reports/filter_manifest.json.")
 
     for item in records:
-        if item["missing_ids_count"]:
-            raise ValueError(f"{item['snapshot']} {item['table']}: some assigned IDs are missing.")
+        snapshot = item["snapshot"]
+        table = item["table"]
 
-        if item["table"] == "reviews":
-            if item["llm_ids_found"] != len(assigned["llm_ids"]):
-                raise ValueError(f"{item['snapshot']}: incomplete LLM review sample.")
-            if item["manual_ids_found"] != len(assigned["manual_ids"]):
-                raise ValueError(f"{item['snapshot']}: incomplete manual review sample.")
+        if item["missing_ids_count"]:
+            print(f"CẢNH BÁO {snapshot} {table}: thiếu {item['missing_ids_count']} ID được phân công.")
+
+        if table == "reviews":
+            llm_expected = len(assigned["llm_ids"])
+            manual_expected = len(assigned["manual_ids"])
+
+            llm_found = item["llm_ids_found"]
+            manual_found = item["manual_ids_found"]
+
+            if llm_found != llm_expected:
+                print(f"CẢNH BÁO {snapshot}: mẫu LLM tìm thấy {llm_found}/{llm_expected} review.")
+
+            if manual_found != manual_expected:
+                print(f"CẢNH BÁO {snapshot}: mẫu nhãn tay tìm thấy {manual_found}/{manual_expected} review.")
 
         if not Path(item["output_path"]).is_file():
             raise FileNotFoundError(f"Filtered file not found: {item['output_path']}")

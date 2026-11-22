@@ -80,7 +80,40 @@ def f1_score(tp, fp, fn):
         return 0.0
 
     return 2 * tp / denominator
+def class_counts(method, task, labels, truth_sets, pred_sets, snapshot):
+    """Tính support và lỗi dự đoán cho từng lớp hoặc aspect."""
 
+    if len(truth_sets) != len(pred_sets):
+        raise ValueError(f"{task}: số nhãn thật và dự đoán không khớp.")
+
+    rows = []
+
+    for label in labels:
+        support = sum(label in values for values in truth_sets)
+        predicted = sum(label in values for values in pred_sets)
+
+        tp = sum(label in actual and label in predicted_set for actual, predicted_set in zip(truth_sets, pred_sets))
+        fp = predicted - tp
+        fn = support - tp
+
+        denominator = 2 * tp + fp + fn
+
+        rows.append({
+            "snapshot": snapshot,
+            "method": method,
+            "task": task,
+            "label": label,
+            "support": support,
+            "predicted_count": predicted,
+            "tp": tp,
+            "fp": fp,
+            "fn": fn,
+            "precision": tp / predicted if predicted else None,
+            "recall": tp / support if support else None,
+            "f1": 2 * tp / denominator if denominator else None,
+            "n_reviews": len(truth_sets)})
+
+    return rows
 
 def sentiment_metrics(truth, prediction):
     """Tính accuracy và macro F1 trên ba lớp sentiment."""
@@ -177,8 +210,7 @@ def prepare_predictions(path, snapshot, status_column, prefix):
     require_columns(df, required, str(path))
     df = df.loc[df["snapshot_date"].eq(snapshot)].copy()
 
-    if df.empty:
-        raise ValueError(f"{path}: không có kết quả ở snapshot {snapshot}.")
+    
 
     validate_ids(df, str(path))
 
@@ -193,12 +225,7 @@ def prepare_predictions(path, snapshot, status_column, prefix):
 
 
 def evaluate_results(config, manual_labels_path, llm_path, baseline_path, snapshot):
-    """
-    Đánh giá LLM và baseline trên cùng tập nhãn tay.
-
-    Không tự loại review thiếu dự đoán hoặc xử lý lỗi.
-    Chương trình sẽ báo lỗi để nhóm kiểm tra trước khi chấm.
-    """
+    """Đánh giá LLM và baseline trên cùng tập review đủ điều kiện."""
     labels = read_csv_strings(manual_labels_path)
 
     required_labels = {"review_id", "sentiment", "aspects_positive","aspects_negative", "language"}
@@ -241,28 +268,82 @@ def evaluate_results(config, manual_labels_path, llm_path, baseline_path, snapsh
         baseline, on="review_id", how="left",
         validate="one_to_one", indicator="baseline_merge")
 
-    missing_llm = combined["llm_merge"].ne("both")
-    missing_baseline = combined["baseline_merge"].ne("both")
+    # Đọc review QA để đối chiếu nội dung với nhãn tay.
+    reviews_path = Path(config["paths"]["processed"]) / snapshot / "reviews_qa.csv.gz"
+    reviews = read_csv_strings(reviews_path)
 
-    if missing_llm.any() or missing_baseline.any():
-        raise ValueError(
-            f"Thiếu dự đoán: LLM={int(missing_llm.sum())}, "
-            f"baseline={int(missing_baseline.sum())}. "
-            "Kiểm tra review_id và snapshot.")
+    require_columns(reviews, {"id", "comments_clean"}, str(reviews_path))
 
-    marked_manual = (combined["baseline_manual_sample"].str.strip().str.lower().eq("x"))
+    reviews = reviews[["id", "comments_clean"]].rename(columns={"id": "review_id"})
+    validate_ids(reviews, str(reviews_path))
 
-    if not marked_manual.all():
-        bad_ids = combined.loc[~marked_manual, "review_id"].tolist()
-        raise ValueError(f"Review chưa được đánh dấu manual_sample=x: {bad_ids[:10]}")
+    combined = combined.merge(reviews, on="review_id", how="left", validate="one_to_one", indicator="review_merge")
 
-    llm_failed = combined["llm_llm_status"].ne("success")
-    baseline_failed = combined["baseline_baseline_status"].ne("success")
+    # Một review có thể có nhiều lý do không đủ điều kiện.
+    llm_present = combined["llm_merge"].eq("both")
+    baseline_present = combined["baseline_merge"].eq("both")
+    review_present = combined["review_merge"].eq("both")
 
-    if llm_failed.any() or baseline_failed.any():
-        raise ValueError(
-            f"Có dòng chưa xử lý thành công: LLM={int(llm_failed.sum())}, "
-            f"baseline={int(baseline_failed.sum())}." )
+    flags = pd.DataFrame(index=combined.index)
+
+    flags["missing_review"] = ~review_present
+    flags["missing_llm"] = ~llm_present
+    flags["missing_baseline"] = ~baseline_present
+
+    flags["llm_not_success"] = llm_present & combined["llm_llm_status"].fillna("").ne("success")
+    flags["baseline_not_success"] = baseline_present & combined["baseline_baseline_status"].fillna("").ne("success")
+
+    flags["manual_marker_invalid"] = baseline_present & ~combined["baseline_manual_sample"].fillna("").str.strip().str.lower().eq("x")
+
+    # Đối chiếu nội dung review trong nhãn tay với dữ liệu QA.
+    if "review_text" in combined.columns:
+        reference_text = combined["review_text"].fillna("").str.strip()
+        current_text = combined["comments_clean"].fillna("").str.strip()
+
+        # Không có nội dung nhãn tay để đối chiếu.
+        flags["text_unchecked"] = review_present & reference_text.eq("")
+
+        # Có nội dung nhãn tay nhưng khác dữ liệu QA.
+        flags["text_changed"] = review_present & reference_text.ne("") & reference_text.ne(current_text)
+    else:
+        # Không có cột review_text nên không thể đối chiếu.
+        flags["text_unchecked"] = review_present.copy()
+        flags["text_changed"] = False
+
+    # Ghi lại đầy đủ review bị loại và lý do.
+    coverage = pd.concat([combined[["review_id"]], flags], axis=1)
+    coverage["eligible"] = ~flags.any(axis=1)
+    coverage["reasons"] = flags.apply(lambda row: ", ".join(row.index[row]), axis=1)
+
+    report_dir = Path(config["paths"]["reports"])
+    report_dir.mkdir(parents=True, exist_ok=True)
+
+    coverage_path = report_dir / "evaluation_coverage.csv"
+    coverage.to_csv(coverage_path, index=False, encoding="utf-8-sig")
+
+    print(f"Nhãn tay: {len(coverage)}; đủ điều kiện: {int(coverage['eligible'].sum())}; bị loại: {int((~coverage['eligible']).sum())}")
+
+    for reason in flags.columns:
+        print(f"  {reason}: {int(flags[reason].sum())}")
+
+
+    print(f"Chi tiết độ phủ: {coverage_path}")
+
+    # Cả LLM và baseline được đánh giá trên cùng tập review hợp lệ.
+    combined = combined.loc[coverage["eligible"]].copy()
+
+    if combined.empty:
+        print("Bỏ qua đánh giá: không có review đủ điều kiện. Xem evaluation_coverage.csv.")
+
+        return {
+            "status": "skipped",
+            "snapshot": snapshot,
+            "reason": "Không có review đủ điều kiện đánh giá.",
+            "coverage": coverage_path.resolve(),
+            "summary": None,
+            "details": None,
+            "errors": None,
+            "by_label": None}
 
     aspects = config["llm"]["aspects"]
 
@@ -367,7 +448,34 @@ def evaluate_results(config, manual_labels_path, llm_path, baseline_path, snapsh
         combined[f"{method}_sentiment_correct"] = (  combined["manual_sentiment"].eq(combined[f"{method}_sentiment"]))
 
         combined[f"{method}_language_correct"] = (  combined["manual_language"].eq(combined[f"{method}_language"]))
+    # Tạo cùng danh sách lớp cho cả LLM và baseline.
+    # "unknown" là dự đoán của baseline, được giữ để phân tích riêng.
+    sentiment_labels = [*SENTIMENTS, "unknown"]
+    label_rows = []
 
+    for method in ("llm", "baseline"):
+        tasks = [
+            ("sentiment",sentiment_labels,[{value} for value in combined["manual_sentiment"]],[{value} for value in combined[f"{method}_sentiment"]],),
+            ("language", language_labels,[{value} for value in combined["manual_language"]], [{value} for value in combined[f"{method}_language"]]),
+            ("aspects_positive",aspects,parsed["manual_aspects_positive"],parsed[f"{method}_aspects_positive"]),
+            ("aspects_negative",aspects,parsed["manual_aspects_negative"],parsed[f"{method}_aspects_negative"]),]
+
+        for task, labels, truth_sets, pred_sets in tasks:
+            rows = class_counts(method, task, labels, truth_sets, pred_sets, snapshot)
+            label_rows.extend(rows)
+
+            # Trung bình trên cùng các lớp có nhãn thật.
+            supported_rows = [row for row in rows if row["support"] > 0]
+
+            macro_supported = (sum(row["f1"] for row in supported_rows) / len(supported_rows)  if supported_rows else None)
+
+            summary_rows.append({
+                "method": method,
+                "task": task,
+                "metric": "macro_f1_supported",
+                "value": macro_supported,
+                "n_reviews": n,
+                "n_labels_used": len(supported_rows)})
     summary = pd.DataFrame(summary_rows)
 
     reports_dir = Path(config["paths"]["reports"])
@@ -376,6 +484,7 @@ def evaluate_results(config, manual_labels_path, llm_path, baseline_path, snapsh
     summary_path = reports_dir / "evaluation_summary.csv"
     details_path = reports_dir / "evaluation_details.csv"
     errors_path = reports_dir / "evaluation_errors.csv"
+    by_label_path = reports_dir / "evaluation_by_label.csv"
 
     # Chọn các review có ít nhất một dự đoán khác nhãn tay.
     correct_columns = []
@@ -390,12 +499,14 @@ def evaluate_results(config, manual_labels_path, llm_path, baseline_path, snapsh
 
     has_error = ~combined[correct_columns].all(axis=1)
 
-    details = combined.drop(columns=["llm_merge", "baseline_merge"])
+    details = combined.drop(columns=["llm_merge", "baseline_merge", "review_merge"])
     errors = details.loc[has_error]
 
     summary.to_csv(summary_path, index=False, encoding="utf-8-sig")
     details.to_csv(details_path, index=False, encoding="utf-8-sig")
     errors.to_csv(errors_path, index=False, encoding="utf-8-sig")
+    pd.DataFrame(label_rows).to_csv(by_label_path, index=False, encoding="utf-8-sig")
+    print(f"Báo cáo theo lớp: {by_label_path}")
 
     if n < 100:
         print(f"CẢNH BÁO: mới có {n} review; đề bài yêu cầu ít nhất 100 nhãn tay.")
@@ -418,6 +529,12 @@ def evaluate_results(config, manual_labels_path, llm_path, baseline_path, snapsh
     print(f"Review cần xem lỗi: {errors_path}")
 
     return {
-        "summary": summary_path.resolve(),
-        "details": details_path.resolve(),
-        "errors": errors_path.resolve(),}
+    "status": "success",
+    "snapshot": snapshot,
+    "reason": None,
+    "coverage": coverage_path.resolve(),
+    "summary": summary_path.resolve(),
+    "details": details_path.resolve(),
+    "errors": errors_path.resolve(),
+    "by_label": by_label_path.resolve()
+}

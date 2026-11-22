@@ -1,6 +1,7 @@
 import argparse
 import sys
 
+
 from src.assignment import prepare_assignment
 from src.config import load_config
 from src.download import download_snapshots, filter_downloads
@@ -61,7 +62,8 @@ def main():
             qa_paths = {snapshot: {"listings": processed / snapshot / "listings_qa.csv.gz"}
                 for snapshot in config["snapshots"]}
 
-            figure_paths = run_viz(config, kpi_paths, qa_paths)
+            evaluation_path = config["paths"]["reports"] / "evaluation_summary.csv"
+            figure_paths = run_viz(config, kpi_paths, qa_paths, evaluation_path=evaluation_path)
             print(f"VIZ xong: {len(figure_paths)} hình")
 
             return 0
@@ -95,7 +97,10 @@ def main():
         llm_path = run_llm(config, qa_paths, skip_llm=args.skip_llm, refresh_llm=args.refresh_llm)
         print(f"LLM results: {llm_path}")
         cost_path = run_llm_cost(config, llm_path)
-        print(f"LLM cost report: {cost_path}")
+        if cost_path is not None:
+            print(f"LLM cost report: {cost_path}")
+        else:
+            print("LLM cost report: skipped")
         snapshot = str(config["kpi"]["llm_snapshot"])
         reviews_path = qa_paths[snapshot]["reviews"]
 
@@ -104,12 +109,16 @@ def main():
         print(f"Baseline results: {baseline_path}")
 
         # So sánh LLM và baseline với nhãn tay.
+        # So sánh LLM và baseline với nhãn tay.
         manual_labels_path = config["paths"]["samples"] / "manual_labels.csv"
-        evaluation_paths = evaluate_results( config,manual_labels_path,llm_path,baseline_path,snapshot,)
-        print(f"Evaluation results: {evaluation_paths}")
+        evaluation_paths = evaluate_results(config, manual_labels_path, llm_path, baseline_path, snapshot)
+        print(f"Evaluation status: {evaluation_paths['status']}")
+        print(f"Evaluation coverage: {evaluation_paths['coverage']}")
+
         kpi_paths = run_kpi(config, qa_paths, llm_path)
         print(f"KPI files: {len(kpi_paths)}")
-        figure_paths = run_viz(config, kpi_paths, qa_paths)
+
+        figure_paths = run_viz(config, kpi_paths, qa_paths, evaluation_path=evaluation_paths["summary"])
         print(f"Figure files: {len(figure_paths)}")
 
         if args.prepare_samples:

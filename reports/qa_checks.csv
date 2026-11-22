@@ -42,7 +42,7 @@
 2026-06-15,listings,room_type = Entire home/apt,875,875,True
 2026-06-15,listings,room_type = Private room,125,125,True
 2026-06-15,listings,số listing có number_of_reviews = 0,25,25,True
-2026-06-15,listings,số listing thiếu price (mốc dùng giá),20,20,True
+2026-06-15,listings,số listing thiếu price,20,20,True
 2026-06-15,listings,số mã vùng bị thiếu,0,0,True
 2026-06-15,listings,số mã vùng không được phân công,0,0,True
 2026-06-15,listings,số vùng có số listing ngoài khoảng,0,0,True

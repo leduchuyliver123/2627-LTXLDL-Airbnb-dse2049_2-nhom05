@@ -366,15 +366,29 @@ def snapshot_checks(df, table, snapshot, qa, config):
         check(f"số dòng ({key})", exp[key], len(df))
 
     if table == "listings":
-        for room, n in (exp.get("room_type_counts", {}).items() if "room_type" in df.columns else []):
-            check(f"room_type = {room}", n, int((df["room_type"].astype("string").str.strip() == room).sum()))
+        reference_snapshots = exp.get("reference_snapshots", [])
+        if snapshot in reference_snapshots and "room_type" in df.columns:
+            for room, n in exp.get("room_type_counts", {}).items():
+                actual = int(df["room_type"].astype("string").str.strip().eq(room).sum())
+                check(f"room_type = {room}", n, actual)
         zero = exp.get("zero_review_listings", {})
         if snapshot in zero and "number_of_reviews" in df.columns:
             reviews = pd.to_numeric(df["number_of_reviews"], errors="coerce")
             check("số listing có number_of_reviews = 0", zero[snapshot], int((reviews == 0).sum()))
-        if "missing_price_at_price_snapshot" in exp and snapshot == price_snapshot(config):
-            check("số listing thiếu price (mốc dùng giá)", exp["missing_price_at_price_snapshot"],
-                int(df["price"].astype("string").fillna("").str.strip().eq("").sum()) if "price" in df.columns else -1)
+
+        missing_price = exp.get("missing_price_listings", {})
+        if snapshot in missing_price:
+            if "price" in df.columns:
+                price_text = df["price"].astype("string").fillna("").str.strip()
+                actual = int(price_text.eq("").sum())
+
+                check("số listing thiếu price", missing_price[snapshot], actual)
+
+            else:
+                check("số listing thiếu price", missing_price[snapshot], "thiếu cột price", passed=False)
+
+
+            
         if "listings_per_area" in exp:
             low, high = exp["listings_per_area"]
             expected_areas = {str(area).strip().upper() for area in config["assignment"]["area_ids"]}
@@ -384,10 +398,12 @@ def snapshot_checks(df, table, snapshot, qa, config):
             unexpected_areas = observed_areas - expected_areas
             per_area = area.value_counts().reindex(sorted(expected_areas), fill_value=0,)
 
-            bad_counts = per_area[ (per_area < low) | (per_area > high)]
             check("số mã vùng bị thiếu", 0, len(missing_areas))
             check("số mã vùng không được phân công", 0, len(unexpected_areas))
-            check("số vùng có số listing ngoài khoảng", 0, len(bad_counts))
+
+            if snapshot in reference_snapshots:
+                bad_counts = per_area[(per_area < low) | (per_area > high)]
+                check("số vùng có số listing ngoài khoảng", 0, len(bad_counts))
     return rows
 def check_links(df, table, listing_ids, assigned):
     """Gắn cờ listing không khớp và review sai phân công."""
@@ -428,7 +444,8 @@ def sample_checks(df, snapshot, assigned):
         expected_ids = assigned[key]
 
         missing = len(expected_ids - present_ids)
-        mismatch = len(expected_ids ^ marked_ids)
+        expected_present_ids = expected_ids & present_ids
+        mismatch = len(expected_present_ids ^ marked_ids)
 
         for name, count in (("missing_ids", missing), ("marker_mismatch_ids", mismatch)):
             rows.append({"snapshot": snapshot, "table": "reviews", "check": f"{column}_{name}", "expected": "0", "actual": str(count), "passed": count == 0})

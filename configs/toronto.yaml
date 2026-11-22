@@ -22,8 +22,7 @@ qa:
   # Giữ dòng trùng để kiểm tra.
   duplicate_action: flag
 
-  # Số ngày kỳ vọng trong calendar của mỗi listing.
-  calendar_expected_days: 365
+
   # Khóa kiểm tra trùng của từng bảng.
   dedupe_keys:
     listings: [snapshot_date, id]
@@ -49,6 +48,11 @@ qa:
 
   # --- Số liệu tự kiểm tra theo đề (sheet «Hướng dẫn», mục 3-4); sai -> ghi "KHÔNG ĐẠT" trong reports/qa_checks.csv ---
   expected:
+    reference_snapshots:
+      - "2025-09-11"
+      - "2025-12-12"
+      - "2026-03-19"
+      - "2026-06-15"
     listings_per_snapshot: 1000
     calendar_rows_per_snapshot: 365000    # 365 ngày x 1.000 listing
     reviews_per_snapshot: 5000
@@ -60,7 +64,8 @@ qa:
       "2025-12-12": 30
       "2026-03-19": 25
       "2026-06-15": 25
-    missing_price_at_price_snapshot: 20   # đúng 20 listing thiếu price ở mốc cuối
+    missing_price_listings:
+      "2026-06-15": 20
     listings_per_area: [120, 130]         # mỗi vùng 120-130 listing
 
   # --- Calendar ---
@@ -79,10 +84,12 @@ qa:
 kpi:
   area_col: neighbourhood_cleansed
   analysis_area_col: analysis_area
-  price_snapshot: "2026-06-15"
-  llm_snapshot: "2026-06-15"   # review lặp lại 4 mốc -> chỉ tính mốc này
-  window_days: 30              # cửa sổ calendar cho pct_available_30d
-  long_stay_nights: 28         # ngưỡng pct_min_nights_28plus
+
+  price_snapshot: null
+  llm_snapshot: null
+
+  window_days: 30
+  long_stay_nights: 28
 
 llm:
   provider: gemini
@@ -114,17 +121,8 @@ llm:
   max_new_calls: null
 
 viz:
-  min_price_listings: 20
-  max_price_areas: 10
-
-  min_trend_listings: 10
-  max_trend_areas: 4
-
-  min_llm_reviews: 15
-  max_llm_areas: 9
-
   draw_map: true
-  map_snapshot: "2026-06-15"
+  map_snapshot: null
 
 seed: 42
 # Các mục bổ sung để tương thích với src/config.py đã hướng dẫn.
@@ -160,6 +158,6 @@ download:
   retries: 2
   chunksize: 100000
 prepare:
-  snapshot: null       # null: chọn snapshot mới nhất đã lọc thành công.
-  review_count: 50      # Tối đa 50 review ID cho bộ mẫu thử.
-  calendar_days: 7      # Lấy tối đa 7 ngày phân biệt cho mỗi listing.
+  snapshot: null
+  review_count: 50
+  calendar_days: 7

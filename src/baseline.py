@@ -219,9 +219,13 @@ def run_baseline(config, reviews_path, snapshot):
         raise ValueError("snapshot_date trong file không khớp snapshot được chọn.")
 
     expected_count = int(config["llm"]["sample_size"])
+    found = len(sample)
+    missing_count = max(expected_count - found, 0)
 
-    if len(sample) != expected_count:
-        raise ValueError(f"Có {len(sample)} review LLM, nhưng cấu hình yêu cầu {expected_count}.")
+    print(f"Baseline {snapshot}: tìm thấy {found}/{expected_count} review; thiếu {missing_count}.")
+
+    if found > expected_count:
+        raise ValueError(f"{snapshot}: số review mẫu vượt số được phân công.")
 
     aspects = config["llm"]["aspects"]
     rows = []

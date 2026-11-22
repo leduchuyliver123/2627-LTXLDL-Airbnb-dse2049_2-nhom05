@@ -160,10 +160,13 @@ def read_review_samples(config, qa_paths):
         if sample["id"].str.strip().eq("").any():
             raise ValueError(f"{snapshot}: có review_id rỗng trong mẫu LLM.")
 
-        if len(sample) != expected_count:
-            raise ValueError(
-                f"{snapshot}: tìm thấy {len(sample)} review LLM, "
-                f"cần {expected_count} theo config.")
+        found = len(sample)
+        missing_count = max(expected_count - found, 0)
+
+        print(f"LLM {snapshot}: tìm thấy {found}/{expected_count} review; thiếu {missing_count}.")
+
+        if found > expected_count:
+            raise ValueError(f"{snapshot}: số review mẫu LLM vượt số được phân công.")
 
         sample["snapshot_date"] = snapshot
         frames.append(sample)
@@ -516,7 +519,8 @@ def run_llm_cost(config, llm_path):
     sample = llm.loc[llm["snapshot_date"].eq(snapshot) & llm["llm_status"].eq("success")].copy()
 
     if sample.empty:
-        raise ValueError(f"Không có kết quả LLM thành công ở snapshot {snapshot}.")
+        print(f"Bỏ qua ước tính chi phí: không có kết quả LLM thành công ở snapshot {snapshot}.")
+        return None
 
     if sample["review_id"].isna().any() or sample["review_id"].duplicated().any():
         raise ValueError("Mẫu LLM có review_id rỗng hoặc bị trùng.")
@@ -527,13 +531,16 @@ def run_llm_cost(config, llm_path):
     token_columns = ["input_tokens", "output_tokens", "thought_tokens"]
 
     for column in token_columns:
-        sample[column] = pd.to_numeric(sample[column], errors="coerce")
-
-    if sample[token_columns].isna().any().any():
-        raise ValueError("Mẫu LLM có token bị thiếu. Không thể ước tính đầy đủ, hãy kiểm tra usage trong cache.")
+        sample[column] = pd.to_numeric(sample[column], errors="raise")
 
     if sample[token_columns].lt(0).any().any():
         raise ValueError("Số token không được âm.")
+
+    missing_tokens = sample[token_columns].isna().any(axis=1)
+
+    if missing_tokens.any():
+        print(f"Bỏ qua ước tính chi phí: {int(missing_tokens.sum())}/{len(sample)} review thành công thiếu thông tin token.")
+        return None
 
     sample_reviews = len(sample)
     unique_cache_keys = sample["cache_key"].nunique()

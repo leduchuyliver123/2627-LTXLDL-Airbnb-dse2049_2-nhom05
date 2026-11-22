@@ -251,6 +251,12 @@ Cache giúp sử dụng lại kết quả hợp lệ khi model, prompt và schem
 Các review lặp giữa các snapshot vẫn có thể xuất hiện thành nhiều dòng trong
 `llm_results.csv`, mỗi dòng gắn với snapshot của nó.
 
+Với bộ dữ liệu phân công hiện tại, 1.000 review mẫu LLM có cùng nội dung
+và kết quả tại cả bốn snapshot. Vì vậy, 4.000 dòng không phải 4.000
+review độc lập và không được dùng để suy ra xu hướng sentiment theo
+snapshot. KPI LLM dùng mốc 2026-06-15 để ghép thông tin listing và
+khu vực tại mốc đó.
+
 Khóa cache được tạo từ model, prompt và schema; prompt chứa nội dung review và
 danh sách aspect. Vì vậy, thay đổi một trong các thành phần này có thể làm
 cache không còn khớp. `input_tokens`, `output_tokens` và `thought_tokens` ghi
@@ -271,16 +277,59 @@ data/processed/baseline_results.csv
 LLM và baseline được so sánh trên cùng bộ nhãn tay. Kết quả đánh giá gồm:
 
 ```text
+reports/evaluation_coverage.csv
 reports/evaluation_summary.csv
+reports/evaluation_by_label.csv
 reports/evaluation_details.csv
 reports/evaluation_errors.csv
 ```
+`evaluation_coverage.csv` ghi lại các review trong file nhãn tay và điều kiện
+sử dụng chúng để đánh giá LLM và baseline tại snapshot được chọn.
 
+| Cột | Ý nghĩa |
+|---|---|
+| `missing_review` | Không tìm thấy review trong dữ liệu QA của snapshot. |
+| `missing_llm` | Không tìm thấy dự đoán LLM. |
+| `missing_baseline` | Không tìm thấy dự đoán baseline. |
+| `llm_not_success` | Có kết quả LLM nhưng trạng thái khác `success`. |
+| `baseline_not_success` | Có kết quả baseline nhưng trạng thái khác `success`. |
+| `manual_marker_invalid` | Review không được đánh dấu thuộc mẫu nhãn tay trong kết quả baseline. |
+| `text_unchecked` | Không có nội dung tham chiếu trong nhãn tay để đối chiếu với dữ liệu QA. |
+| `text_changed` | Nội dung trong nhãn tay khác nội dung review sau QA. |
+| `eligible` | Review đủ điều kiện để tính điểm cho cả hai phương pháp. |
+| `reasons` | Các lý do khiến review không đủ điều kiện. |
+
+Một review có thể có nhiều lý do bị loại. Chỉ những review có `eligible = True`
+được dùng để tính chỉ số; LLM và baseline được đánh giá trên cùng tập review này.
+
+Nếu không còn review đủ điều kiện, bước đánh giá trả trạng thái `skipped` và
+không tạo kết quả đánh giá mới. Báo cáo cũ có thể vẫn còn trên ổ đĩa, nên cần
+đối chiếu với thông báo của lần chạy hiện tại.
 `evaluation_summary.csv` chứa accuracy và F1 tùy theo tác vụ; các giá trị này
 được lưu trên thang 0–1. `evaluation_errors.csv` chứa review có ít nhất một
 bất đồng với nhãn tay ở LLM **hoặc** baseline, không mặc định mọi dòng đều là
 lỗi LLM. Tập nhãn hiện tại mất cân bằng theo sentiment và chỉ có nhãn ngôn ngữ
 tiếng Anh, vì vậy cần xem phân bố nhãn và các trường hợp sai khi diễn giải.
+
+`evaluation_summary.csv` có hai cách tính macro F1:
+
+- `macro_f1`: dùng tập lớp theo quy ước hiện tại. Với sentiment, code
+  tính ba lớp `positive`, `mixed`, `negative` và quy ước F1 bằng 0 khi
+  TP, FP và FN đều bằng 0.
+- `macro_f1_supported`: chỉ lấy trung bình trên các lớp có ít nhất một
+  nhãn thật. `n_labels_used` cho biết số lớp được sử dụng.
+
+`macro_f1_supported` cần được đọc cùng kết quả theo lớp: một lớp không
+có nhãn thật vẫn có thể bị dự đoán thừa, nhưng lớp đó không trực tiếp
+được đưa vào trung bình theo support.
+
+`evaluation_by_label.csv` ghi `support`, `predicted_count`, TP, FP, FN,
+precision, recall và F1 cho từng lớp sentiment, ngôn ngữ và aspect.
+Ô chỉ số để trống có nghĩa là chỉ số không xác định theo mẫu số tương ứng.
+
+Baseline có thể trả `unknown` khi không có tín hiệu sentiment. Các dự
+đoán này được ghi riêng trong báo cáo theo lớp và được tính là dự đoán
+sai khi đối chiếu với nhãn tay.
 
 Ước tính chi phí xử lý review bằng LLM được ghi tại:
 
@@ -386,11 +435,13 @@ có trạng thái thành công mà không loại thêm các cờ này; mẫu s�
 | `reports/qa_report.csv` | Tổng hợp QA và tác động KPI trước/sau |
 | `reports/qa_checks.csv` | Kiểm tra số lượng và tính nhất quán |
 | `reports/qa_skipped.csv` | Quy tắc QA được bỏ qua và lý do |
+| `reports/evaluation_coverage.csv` | Kiểm tra review nhãn tay đủ điều kiện đánh giá và ghi lý do loại |
 | `reports/evaluation_summary.csv` | Chỉ số đánh giá LLM và baseline |
 | `reports/evaluation_details.csv` | Chi tiết kết quả đánh giá |
 | `reports/evaluation_errors.csv` | Các trường hợp phục vụ phân tích lỗi |
 | `reports/llm_cost.csv` | Ước tính chi phí LLM |
-| `reports/data_dictionary.md` | Vị trí từ điển dữ liệu; file hiện cần bổ sung nội dung |
+| `reports/evaluation_by_label.csv` | Support, dự đoán, TP, FP, FN và chỉ số theo từng lớp/aspect |
+| `reports/data_dictionary.md` | Từ điển dữ liệu  |
 | `figures/` | Sáu hình sinh tự động với cấu hình hiện tại |
 
 ## 11. Khai báo sử dụng AI

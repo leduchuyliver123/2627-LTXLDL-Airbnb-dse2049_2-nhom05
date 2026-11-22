@@ -238,6 +238,58 @@ một hệ phân vùng.
 | `median_minimum_nights` | Trung vị số đêm tối thiểu hợp lệ. | Đêm. |
 | `avg_review_score` | Trung bình điểm đánh giá hợp lệ của các listing trong khu vực. | Điểm/5. |
 
+
+#### Các cột về mẫu KPI thời gian và độ phủ lịch
+
+Trước khi tính KPI review và calendar theo thời gian, code xác định
+listing nghi vấn không hoạt động: `availability_365 = 0` đồng thời
+`number_of_reviews_ltm = 0`. Listing này được loại khỏi mẫu KPI thời
+gian, nhưng không tự động bị loại khỏi mọi KPI khác.
+
+| Cột | Ý nghĩa |
+|---|---|
+| `n_ghost_excluded` | Số listing nghi vấn không hoạt động được loại khỏi mẫu KPI thời gian. |
+| `n_ghost_unknown` | Số listing thiếu hoặc có dữ liệu không hợp lệ để xác định trạng thái nghi vấn; các listing này vẫn được giữ trong mẫu KPI thời gian. |
+| `n_temporal_listings` | Số listing còn lại trong mẫu dùng cho KPI review và calendar theo thời gian. |
+| `n_reviews_30d_valid` | Số listing trong mẫu thời gian có giá trị review 30 ngày hợp lệ; là mẫu số của `avg_reviews_30d`. |
+| `n_min_nights_unknown` | Số listing trong mẫu thời gian thiếu `minimum_nights_clean`; không được xếp vào hai nhóm số đêm. |
+| `n_calendar_days_valid` | Số dòng listing-ngày calendar hợp lệ trong cửa sổ thời gian. |
+| `n_calendar_days_expected` | Số dòng listing-ngày kỳ vọng: `n_temporal_listings × 30` với cấu hình hiện tại. |
+| `pct_calendar_coverage_30d` | Độ phủ calendar: `100 × n_calendar_days_valid / n_calendar_days_expected`. |
+| `calendar_window_start` | Ngày bắt đầu cửa sổ calendar, hiện là snapshot + 1 ngày. |
+| `calendar_window_end` | Ngày kết thúc cửa sổ calendar, hiện là snapshot + 30 ngày. |
+
+`n_listings`, tỷ lệ số đêm tối thiểu và điểm đánh giá dùng tập listing
+sau lọc QA ban đầu. Trong khi đó, KPI review và calendar theo thời gian
+dùng `n_temporal_listings` sau khi loại listing nghi vấn không hoạt động.
+Vì vậy, các chỉ số trong cùng bảng có thể sử dụng mẫu số khác nhau.
+
+#### Các cột theo nhóm số đêm tối thiểu
+
+KPI review và calendar được tính thêm cho hai nhóm trong mẫu thời gian:
+
+- `under_28`: listing có `minimum_nights_clean < 28`.
+- `28plus`: listing có `minimum_nights_clean >= 28`.
+
+Các tên cột dưới đây có hậu tố `<nhóm>` là `under_28` hoặc `28plus`.
+
+| Cột / nhóm cột | Ý nghĩa |
+|---|---|
+| `n_listings_<nhóm>` | Số listing thuộc nhóm trong mẫu KPI thời gian. |
+| `sum_reviews_30d_<nhóm>` | Tổng số review 30 ngày hợp lệ của nhóm. |
+| `n_reviews_30d_<nhóm>` | Số listing trong nhóm có giá trị review 30 ngày hợp lệ. |
+| `avg_reviews_30d_<nhóm>` | Review 30 ngày trung bình của nhóm: tổng review chia cho số listing có giá trị hợp lệ. |
+| `n_calendar_available_<nhóm>` | Số dòng listing-ngày hợp lệ có `available = t` trong nhóm. |
+| `n_calendar_valid_<nhóm>` | Tổng số dòng listing-ngày calendar hợp lệ của nhóm. |
+| `pct_available_30d_<nhóm>` | Tỷ lệ ngày khả dụng: `100 × n_calendar_available_<nhóm> / n_calendar_valid_<nhóm>`. |
+| `pct_calendar_coverage_<nhóm>` | Độ phủ lịch của nhóm: số dòng calendar hợp lệ chia cho `n_listings_<nhóm> × 30`, rồi nhân 100. |
+
+Ví dụ: `n_listings_under_28` là số listing có số đêm tối thiểu dưới 28
+trong mẫu KPI thời gian. Listing thiếu số đêm tối thiểu hợp lệ không
+thuộc hai nhóm, nhưng vẫn có thể được tính trong KPI thời gian chung.
+
+Nếu mẫu số bằng 0, chỉ số tỷ lệ hoặc trung bình tương ứng có thể để
+trống; không mặc định hiểu giá trị trống là 0.
 **Lưu ý:**
 
 - `avg_reviews_30d` là số review trung bình, chỉ dùng để tham khảo nhịp
@@ -505,6 +557,7 @@ và baseline trên các review đủ điều kiện ghép dữ liệu.
 | `metric` | Chỉ số được tính cho tác vụ. |
 | `value` | Giá trị chỉ số trên thang từ `0` đến `1`. |
 | `n_reviews` | Số review trong tập được sử dụng để tính chỉ số. |
+| `n_labels_used` | Số lớp có nhãn thật được dùng để tính `macro_f1_supported`; để trống với các dòng chỉ số khác. |
 
 Các chỉ số:
 
@@ -516,6 +569,17 @@ Các chỉ số:
 | `exact_match_accuracy` | Tỷ lệ review có toàn bộ tập aspect dự đoán khớp chính xác với tập nhãn tay. |
 
 Ví dụ: `value = 0.85` tương ứng với `85%`.
+
+Với sentiment, `macro_f1` hiện tính trên ba lớp `positive`, `mixed` và
+`negative`; nếu TP, FP và FN của một lớp đều bằng 0, F1 của lớp đó được
+quy ước bằng 0.
+
+`macro_f1_supported` chỉ tính các lớp có support lớn hơn 0. Chỉ số này
+cần được đọc cùng số FP trong `evaluation_by_label.csv`, vì một lớp
+không có nhãn thật vẫn có thể bị dự đoán thừa.
+
+`value` có thể để trống nếu chỉ số không xác định hoặc không có lớp đủ
+điều kiện để tính.
 
 ### 10.2. Chi tiết từng review
 
@@ -553,7 +617,53 @@ Do đó, một dòng xuất hiện trong file này chưa chắc là lỗi của 
 xem các cột của từng phương pháp trước khi kết luận.
 
 ---
+### 10.4. Kết quả theo từng lớp và aspect
 
+**File:** `reports/evaluation_by_label.csv`
+
+**Mỗi dòng:** Kết quả của một phương pháp trên một lớp sentiment,
+ngôn ngữ hoặc aspect tại snapshot được đánh giá.
+
+| Cột | Ý nghĩa |
+|---|---|
+| `snapshot` | Snapshot được chọn để đánh giá. |
+| `method` | Phương pháp: `llm` hoặc `baseline`. |
+| `task` | Tác vụ: sentiment, ngôn ngữ, aspect tích cực hoặc aspect tiêu cực. |
+| `label` | Tên lớp hoặc aspect đang được đánh giá. |
+| `support` | Số review có lớp/aspect này trong nhãn tay. |
+| `predicted_count` | Số review được phương pháp dự đoán có lớp/aspect này. |
+| `tp` | Số dự đoán đúng lớp/aspect. |
+| `fp` | Số dự đoán thừa lớp/aspect. |
+| `fn` | Số trường hợp có lớp/aspect trong nhãn tay nhưng bị dự đoán thiếu. |
+| `precision` | Tỷ lệ dự đoán lớp/aspect là đúng. |
+| `recall` | Tỷ lệ nhãn thật của lớp/aspect được nhận diện đúng. |
+| `f1` | F1 của lớp/aspect. |
+| `n_reviews` | Tổng số review đủ điều kiện trong tập đánh giá. |
+
+Các ô precision, recall hoặc F1 để trống khi chỉ số tương ứng không xác
+định. Một aspect có `support = 0` vẫn có thể có `fp > 0`.
+
+### 10.5. Độ phủ của tập đánh giá
+
+**File:** `reports/evaluation_coverage.csv`
+
+**Mỗi dòng:** Một review trong file nhãn tay và các điều kiện dùng để
+quyết định review có được đưa vào đánh giá hay không.
+
+| Cột / nhóm cột | Ý nghĩa |
+|---|---|
+| `review_id` | Mã review trong tập nhãn tay. |
+| `missing_review` | Không tìm thấy review trong dữ liệu QA của snapshot. |
+| `missing_llm`, `missing_baseline` | Không tìm thấy dự đoán tương ứng. |
+| `llm_not_success`, `baseline_not_success` | Có dự đoán nhưng trạng thái xử lý khác `success`. |
+| `manual_marker_invalid` | Review không được đánh dấu thuộc mẫu nhãn tay trong kết quả baseline. |
+| `text_unchecked` | Không có nội dung nhãn tay để đối chiếu với review sau QA. |
+| `text_changed` | Nội dung trong nhãn tay khác nội dung review sau QA. |
+| `eligible` | Review đủ điều kiện dùng để tính điểm cho cả hai phương pháp. |
+| `reasons` | Danh sách lý do khiến review không đủ điều kiện. |
+
+Một review có thể có nhiều lý do bị loại. Nếu không có review đủ điều
+kiện, bước đánh giá trả trạng thái `skipped`.
 ## 11. Báo cáo QA
 
 ### 11.1. Tổng hợp QA
