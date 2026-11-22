@@ -6,11 +6,11 @@ from pathlib import Path
 import pandas as pd
 
 
-# listing dính mấy cờ này thì bỏ.
+# listing dính mấy cờ này thì tạm bỏ qua khi tính KPI.
 # không dùng qa_any_issue vì nó tính cả lỗi giá, mà KPI lịch/review không cần giá
 LISTING_BAD = ["qa_key_missing", "qa_duplicate_key", "qa_snapshot_mismatch", "qa_empty_id",
-               "qa_empty_neighbourhood_cleansed", "qa_empty_analysis_area", "qa_area_unknown",
-               "qa_outside_area", "qa_bad_latitude", "qa_bad_longitude"]
+            "qa_empty_neighbourhood_cleansed", "qa_empty_analysis_area", "qa_area_unknown",
+            "qa_outside_area", "qa_bad_latitude", "qa_bad_longitude"]
 
 # cờ loại dòng calendar. cố ý không đưa cờ giá, date_out_of_window,
 # min_gt_max vào vì mấy cái đó không ảnh hưởng cột available
@@ -64,52 +64,37 @@ def temporal_listings(listings):
         "availability_365",
         "number_of_reviews_ltm",
         "minimum_nights_clean",
-        "number_of_reviews_l30d_clean",
-    }
+        "number_of_reviews_l30d_clean"}
 
     missing = required - set(listings.columns)
 
     if missing:
-        raise ValueError(
-            f"Listings QA thiếu các cột {sorted(missing)}; hãy chạy lại QA."
-        )
+        raise ValueError(f"Listings QA thiếu các cột {sorted(missing)}; hãy chạy lại QA.")
 
     base = listings.copy()
 
     availability = pd.to_numeric(base["availability_365"], errors="coerce")
     reviews = pd.to_numeric(base["number_of_reviews_ltm"], errors="coerce")
 
-    availability = availability.replace(
-        [float("inf"), -float("inf")], float("nan")
-    )
+    availability = availability.replace([float("inf"), -float("inf")], float("nan"))
 
-    reviews = reviews.replace(
-        [float("inf"), -float("inf")], float("nan")
-    )
+    reviews = reviews.replace( [float("inf"), -float("inf")], float("nan"))
 
     # Chỉ xác định trạng thái khi cả hai giá trị hợp lệ.
-    valid_availability = (
-        availability.between(0, 366) & availability.mod(1).eq(0)
-    )
+    valid_availability = (availability.between(0, 366) & availability.mod(1).eq(0))
 
     valid_reviews = reviews.ge(0) & reviews.mod(1).eq(0)
 
     known = (valid_availability & valid_reviews).fillna(False)
 
-    base["_suspected_inactive"] = (
-        known & availability.eq(0) & reviews.eq(0)
-    )
+    base["_suspected_inactive"] = ( known & availability.eq(0) & reviews.eq(0))
 
     # Thiếu hoặc sai dữ liệu: chưa xác định, không tự loại.
     base["_inactive_unknown"] = ~known
 
-    base["minimum_nights_clean"] = pd.to_numeric(
-        base["minimum_nights_clean"], errors="coerce"
-    )
+    base["minimum_nights_clean"] = pd.to_numeric(base["minimum_nights_clean"], errors="coerce")
 
-    base["number_of_reviews_l30d_clean"] = pd.to_numeric(
-        base["number_of_reviews_l30d_clean"], errors="coerce"
-    )
+    base["number_of_reviews_l30d_clean"] = pd.to_numeric(base["number_of_reviews_l30d_clean"], errors="coerce")
 
     active = base.loc[~base["_suspected_inactive"]].copy()
 
@@ -125,26 +110,20 @@ def temporal_calendar(path, active, snapshot, window_days, area):
         path,
         usecols=lambda col: col in cols,
         dtype={"listing_id": "string"},
-        low_memory=False,
-    )
+        low_memory=False)
 
     missing = set(cols) - set(calendar.columns)
 
     if missing:
         raise ValueError(
             f"{snapshot}: calendar QA thiếu cột {sorted(missing)}; "
-            "hãy chạy lại QA."
-        )
+            "hãy chạy lại QA.")
 
     # Chuẩn hóa cờ để chuỗi "False" không bị hiểu nhầm là True.
-    flags = calendar[CALENDAR_BAD].astype("string").apply(
-        lambda col: col.str.strip().str.lower()
-    )
+    flags = calendar[CALENDAR_BAD].astype("string").apply(lambda col: col.str.strip().str.lower())
 
     if not flags.isin(["true", "false"]).all().all():
-        raise ValueError(
-            f"{snapshot}: cờ QA calendar phải có giá trị True hoặc False."
-        )
+        raise ValueError( f"{snapshot}: cờ QA calendar phải có giá trị True hoặc False.")
 
     calendar = calendar.loc[~flags.eq("true").any(axis=1)].copy()
 
@@ -162,16 +141,9 @@ def temporal_calendar(path, active, snapshot, window_days, area):
     calendar["is_av"] = available.loc[mask].eq("t")
 
     # Chỉ giữ calendar của các listing thuộc mẫu KPI thời gian.
-    lookup = active[["id", area, "minimum_nights_clean"]].rename(
-        columns={"id": "listing_id"}
-    )
+    lookup = active[["id", area, "minimum_nights_clean"]].rename(columns={"id": "listing_id"})
 
-    calendar = calendar.merge(
-        lookup,
-        on="listing_id",
-        how="inner",
-        validate="many_to_one",
-    )
+    calendar = calendar.merge(lookup,on="listing_id", how="inner",validate="many_to_one")
 
     return calendar, start, end
 
@@ -185,9 +157,7 @@ def kpi_listings_calendar(config, qa_paths):
 
     # Tên các cột hiện tại được đặt theo 30 ngày và ngưỡng 28 đêm.
     if window_days != 30 or cutoff != 28:
-        raise ValueError(
-            "Tên cột KPI yêu cầu window_days=30 và long_stay_nights=28."
-        )
+        raise ValueError( "Tên cột KPI yêu cầu window_days=30 và long_stay_nights=28." )
 
     rows = []
 
@@ -204,28 +174,17 @@ def kpi_listings_calendar(config, qa_paths):
         missing = required - set(base.columns)
 
         if missing:
-            raise ValueError(
-                f"{snapshot}: listings QA thiếu cột {sorted(missing)}."
-            )
+            raise ValueError( f"{snapshot}: listings QA thiếu cột {sorted(missing)}.")
 
         # Điểm review chỉ loại giá trị điểm không hợp lệ.
-        rating_flag = (
-            base["qa_range_review_scores_rating"]
-            .astype("string")
-            .str.strip()
-            .str.lower()
-        )
+        rating_flag = (base["qa_range_review_scores_rating"].astype("string").str.strip().str.lower())
 
         if not rating_flag.isin(["true", "false"]).all():
-            raise ValueError(
-                "Cờ qa_range_review_scores_rating phải là True hoặc False."
-            )
+            raise ValueError( "Cờ qa_range_review_scores_rating phải là True hoặc False.")
 
         rating = pd.to_numeric(base["review_scores_rating"], errors="coerce")
 
-        base["review_scores_rating_clean"] = rating.mask(
-            rating_flag.eq("true")
-        )
+        base["review_scores_rating_clean"] = rating.mask(rating_flag.eq("true"))
 
         # base: mẫu listings sau QA.
         # active: mẫu dùng cho KPI thời gian, đã loại listing nghi vấn.
@@ -241,84 +200,51 @@ def kpi_listings_calendar(config, qa_paths):
             "pct_min_nights_28plus": g["minimum_nights_clean"].apply(
                 lambda s: s.dropna().ge(cutoff).mean() * 100
                 if s.notna().any()
-                else float("nan")
-            ),
-
+                else float("nan")),
             "median_minimum_nights": g["minimum_nights_clean"].median(),
             "avg_review_score": g["review_scores_rating_clean"].mean(),
-
             "n_ghost_excluded": g["_suspected_inactive"].sum(),
-            "n_ghost_unknown": g["_inactive_unknown"].sum(),
-        })
+            "n_ghost_unknown": g["_inactive_unknown"].sum()})
 
         # KPI review và calendar dùng mẫu active.
-        out["n_temporal_listings"] = tg.size().reindex(
-            out.index, fill_value=0
-        )
+        out["n_temporal_listings"] = tg.size().reindex( out.index, fill_value=0)
 
         out["avg_reviews_30d"] = tg["number_of_reviews_l30d_clean"].mean()
 
-        out["n_reviews_30d_valid"] = (
-            tg["number_of_reviews_l30d_clean"]
-            .count()
-            .reindex(out.index, fill_value=0)
-        )
+        out["n_reviews_30d_valid"] = (tg["number_of_reviews_l30d_clean"].count().reindex(out.index, fill_value=0))
 
-        out["n_min_nights_unknown"] = (
-            active["minimum_nights_clean"]
-            .isna()
-            .groupby(active[area])
-            .sum()
-            .reindex(out.index, fill_value=0)
-        )
+        out["n_min_nights_unknown"] = (active["minimum_nights_clean"].isna().groupby(active[area]).sum().reindex(out.index, fill_value=0))
 
         # Calendar trong 30 ngày sau snapshot.
-        cal, start, end = temporal_calendar(
-            paths["calendar"], active, snapshot, window_days, area
-        )
+        cal, start, end = temporal_calendar(paths["calendar"], active, snapshot, window_days, area)
 
         cg = cal.groupby(area)
 
         out["pct_available_30d"] = cg["is_av"].mean() * 100
 
-        out["n_calendar_days_valid"] = cg.size().reindex(
-            out.index, fill_value=0
-        )
+        out["n_calendar_days_valid"] = cg.size().reindex( out.index, fill_value=0)
 
-        out["n_calendar_days_expected"] = (
-            out["n_temporal_listings"] * window_days
-        )
+        out["n_calendar_days_expected"] = (out["n_temporal_listings"] * window_days)
 
-        expected_all = out["n_calendar_days_expected"].where(
-            out["n_calendar_days_expected"] > 0
-        )
+        expected_all = out["n_calendar_days_expected"].where(out["n_calendar_days_expected"] > 0)
 
-        out["pct_calendar_coverage_30d"] = (
-            out["n_calendar_days_valid"] / expected_all * 100
-        )
+        out["pct_calendar_coverage_30d"] = (out["n_calendar_days_valid"] / expected_all * 100)
 
         # Tách KPI review và calendar thành hai nhóm.
         groups = [
             ("under_28", active["minimum_nights_clean"].lt(cutoff)),
-            ("28plus", active["minimum_nights_clean"].ge(cutoff)),
-        ]
+            ("28plus", active["minimum_nights_clean"].ge(cutoff))]
 
         for label, mask in groups:
             subset = active.loc[mask]
             review_group = subset.groupby(area)["number_of_reviews_l30d_clean"]
 
-            out[f"n_listings_{label}"] = (
-                subset.groupby(area).size().reindex(out.index, fill_value=0)
-            )
+            out[f"n_listings_{label}"] = (subset.groupby(area).size().reindex(out.index, fill_value=0))
 
             # Giữ tổng và mẫu số để vẽ toàn mẫu chính xác.
-            out[f"sum_reviews_30d_{label}"] = (
-                review_group.sum().reindex(out.index, fill_value=0)
-            )
+            out[f"sum_reviews_30d_{label}"] = (review_group.sum().reindex(out.index, fill_value=0))
 
-            out[f"n_reviews_30d_{label}"] = (
-                review_group.count().reindex(out.index, fill_value=0)
-            )
+            out[f"n_reviews_30d_{label}"] = (review_group.count().reindex(out.index, fill_value=0))
 
             out[f"avg_reviews_30d_{label}"] = review_group.mean()
 
@@ -329,29 +255,17 @@ def kpi_listings_calendar(config, qa_paths):
 
             calendar_group = cal.loc[calendar_mask].groupby(area)["is_av"]
 
-            out[f"n_calendar_available_{label}"] = (
-                calendar_group.sum().reindex(out.index, fill_value=0)
-            )
+            out[f"n_calendar_available_{label}"] = (calendar_group.sum().reindex(out.index, fill_value=0) )
 
-            out[f"n_calendar_valid_{label}"] = (
-                calendar_group.size().reindex(out.index, fill_value=0)
-            )
+            out[f"n_calendar_valid_{label}"] = (calendar_group.size().reindex(out.index, fill_value=0))
 
-            valid_days = out[f"n_calendar_valid_{label}"].where(
-                out[f"n_calendar_valid_{label}"] > 0
-            )
+            valid_days = out[f"n_calendar_valid_{label}"].where(out[f"n_calendar_valid_{label}"] > 0)
 
-            out[f"pct_available_30d_{label}"] = (
-                out[f"n_calendar_available_{label}"] / valid_days * 100
-            )
+            out[f"pct_available_30d_{label}"] = (out[f"n_calendar_available_{label}"] / valid_days * 100)
 
             expected_days = out[f"n_listings_{label}"] * window_days
 
-            out[f"pct_calendar_coverage_{label}"] = (
-                out[f"n_calendar_valid_{label}"]
-                / expected_days.where(expected_days > 0)
-                * 100
-            )
+            out[f"pct_calendar_coverage_{label}"] = (out[f"n_calendar_valid_{label}"] / expected_days.where(expected_days > 0)* 100)
 
         out["calendar_window_start"] = start.strftime("%Y-%m-%d")
         out["calendar_window_end"] = end.strftime("%Y-%m-%d")
@@ -376,8 +290,7 @@ def kpi_listings_calendar(config, qa_paths):
         "pct_min_nights_28plus",
         "median_minimum_nights",
         "avg_review_score",
-        "pct_min_nights_under_28",
-    ]
+        "pct_min_nights_under_28"]
 
     res = res[old_columns + [col for col in res.columns if col not in old_columns]]
 
@@ -387,15 +300,13 @@ def kpi_listings_calendar(config, qa_paths):
         "pct_min_nights_28plus",
         "avg_review_score",
         "pct_min_nights_under_28",
-        "pct_calendar_coverage_30d",
-    ]
+        "pct_calendar_coverage_30d"]
 
     for label in ["under_28", "28plus"]:
         rounding.extend([
             f"avg_reviews_30d_{label}",
             f"pct_available_30d_{label}",
-            f"pct_calendar_coverage_{label}",
-        ])
+            f"pct_calendar_coverage_{label}"])
 
     return _round(res, rounding)
 

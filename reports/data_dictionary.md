@@ -244,8 +244,7 @@ một hệ phân vùng.
   xuất hiện review; đây không phải số lượt đặt phòng thực tế.
 - `pct_available_30d` được tính trên các dòng listing-ngày đủ điều kiện
   trong cửa sổ lịch, không mặc định lấy `n_listings × 30` làm mẫu số.
-- Cửa sổ lịch hiện tại bắt đầu từ ngày calendar nhỏ nhất sau bước lọc
-  lịch hợp lệ.
+- Cửa sổ lịch hiện tại bắt đầu từ ngày snapshot + 1 ngày đến snapshot + 30 ngày
 - Nếu không có số đêm tối thiểu hợp lệ, các tỷ lệ liên quan có thể rỗng.
   Khi có dữ liệu hợp lệ, hai tỷ lệ dưới 28 đêm và từ 28 đêm trở lên bổ
   sung cho nhau, tổng xấp xỉ `100%` sau làm tròn.

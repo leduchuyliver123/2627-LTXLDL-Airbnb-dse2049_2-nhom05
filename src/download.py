@@ -12,11 +12,7 @@ from urllib3.util.retry import Retry
 # Đọc file CSV chứa danh sách phân công , kiểm tra tính hợp lệ
 def _read_assignment_table(path, required_columns, assignment):
     """Đọc CSV phân công và kiểm tra toàn bộ dòng đúng nhóm."""
-    frame = pd.read_csv(
-        path,
-        encoding="utf-8-sig",
-        dtype="string",
-        keep_default_na=False,)
+    frame = pd.read_csv(path,encoding="utf-8-sig",dtype="string",keep_default_na=False)
 
     frame.columns = frame.columns.str.strip()
 
@@ -130,7 +126,7 @@ def load_assignment(config):
         "review_ids": review_ids, #set
         "llm_ids": llm_ids, # set id  
         "manual_ids": manual_ids, # set id
-    }
+        }
 
 
 
@@ -174,8 +170,7 @@ def validate_csv_gzip(path, required_columns):
 _RAW_COLUMNS = {
     "listings": {"id"},
     "calendar": {"listing_id", "date"},
-    "reviews": {"id", "listing_id", "date", "comments"},
-}
+    "reviews": {"id", "listing_id", "date", "comments"}}
 # Lỗi khi tải 
 _RAW_FILE_ERRORS = (OSError, EOFError, UnicodeError, csv.Error, zlib.error, ValueError)
 _DOWNLOAD_ERRORS = (requests.exceptions.RequestException,) + _RAW_FILE_ERRORS
@@ -191,8 +186,7 @@ def download_file(session, url, destination, required_columns, timeout, force=Fa
         try:
             columns = validate_csv_gzip(destination, required_columns) # Đọc columns của file
 
-            return {
-                "status": "cached", "bytes": destination.stat().st_size,
+            return {"status": "cached", "bytes": destination.stat().st_size,
                 "columns": columns, "cache_error": None,}
 
         except _RAW_FILE_ERRORS as error:
@@ -215,8 +209,7 @@ def download_file(session, url, destination, required_columns, timeout, force=Fa
 
     return {
         "status": "downloaded", "bytes": destination.stat().st_size,
-        "columns": columns, "cache_error": cache_error,
-    }
+        "columns": columns, "cache_error": cache_error}
 
 # Hàm tải snapshot 
 def download_snapshots(config, force=False):
@@ -274,17 +267,10 @@ def ensure_neighbourhoods_geojson(config, snapshot):
 
     settings = config.get("download", {})
 
-    timeout = (
-        settings.get("connect_timeout", 15),
-        settings.get("read_timeout", 120),
-    )
+    timeout = (settings.get("connect_timeout", 15),settings.get("read_timeout", 120),)
     retries = settings.get("retries", 2)
 
-    destination = (
-        Path(config["paths"]["raw"])
-        / snapshot
-        / "neighbourhoods.geojson"
-    )
+    destination = (Path(config["paths"]["raw"]) / snapshot/ "neighbourhoods.geojson")
 
     destination.parent.mkdir(parents=True, exist_ok=True)
 
@@ -314,16 +300,12 @@ def ensure_neighbourhoods_geojson(config, snapshot):
             print(f"GeoJSON cache: {destination}", flush=True)
             return destination
         except (OSError, UnicodeError, ValueError):
-            print(
-                f"GeoJSON đã lưu không hợp lệ, tải lại: {destination}",
-                flush=True,
-            )
+            print(f"GeoJSON đã lưu không hợp lệ, tải lại: {destination}",flush=True)
 
     url = (
         f"https://data.insideairbnb.com/"
         f"{config['data_root'].strip('/')}/"
-        f"{snapshot}/visualisations/neighbourhoods.geojson"
-    )
+        f"{snapshot}/visualisations/neighbourhoods.geojson")
 
     partial = destination.with_name(destination.name + ".part")
 
@@ -443,8 +425,7 @@ def filter_file(config, item, assigned, chunksize):
         "llm_ids_found": len(seen_ids & assigned["llm_ids"]) if table == "reviews" else None,
         "manual_ids_found": len(seen_ids & assigned["manual_ids"]) if table == "reviews" else None,
         "output_path": str(destination),
-        "output_bytes": destination.stat().st_size,
-    }
+        "output_bytes": destination.stat().st_size}
 
 
 def filter_downloads(config, download_results, assigned):

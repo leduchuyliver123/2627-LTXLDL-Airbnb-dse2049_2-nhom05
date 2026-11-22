@@ -15,38 +15,30 @@ ASPECT_WORDS = {
     "location": {
         "location", "located", "neighborhood", "neighbourhood",
         "transport", "subway", "station", "ubicación", "barrio",
-        "metro", "estación", "centro",
-    },
+        "metro", "estación", "centro"},
     "cleanliness": {
         "clean", "cleanliness", "dirty", "spotless", "filthy",
         "limpieza", "limpio", "limpia", "limpios", "limpias",
-        "sucio", "sucia", "sucios", "sucias",
-    },
+        "sucio", "sucia", "sucios", "sucias"},
     "host": {
         "host", "owner", "responsive", "communication",
         "anfitrión", "anfitriona", "anfitriones",
-        "dueño", "dueña", "propietario", "propietaria",
-    },
+        "dueño", "dueña", "propietario", "propietaria"},
     "value": {
         "value", "price", "priced", "expensive", "affordable",
         "cheap", "cost", "precio", "valor", "caro", "cara",
-        "barato", "barata",
-    },
+        "barato", "barata"},
     "amenities": {
         "amenities", "wifi", "kitchen", "bed", "bathroom",
         "shower", "furniture", "servicios", "cocina", "cama",
-        "baño", "ducha", "muebles",
-    },
+        "baño", "ducha", "muebles"},
     "noise": {
         "noise", "noisy", "quiet", "loud", "ruido", "ruidoso",
         "ruidosa", "ruidosos", "ruidosas", "tranquilo",
-        "tranquila", "silencioso", "silenciosa",
-    },
+        "tranquila", "silencioso", "silenciosa"},
     "safety": {
         "safe", "safety", "unsafe", "secure", "seguridad",
-        "seguro", "segura", "inseguro", "insegura",
-    },
-}
+        "seguro", "segura", "inseguro", "insegura"}}
 
 # Từ thể hiện cảm xúc tích cực.
 POSITIVE_WORDS = {
@@ -58,8 +50,7 @@ POSITIVE_WORDS = {
     "maravilloso", "maravillosa", "perfecto", "perfecta",
     "agradable", "amable", "cómodo", "cómoda", "limpio",
     "limpia", "limpios", "limpias", "tranquilo", "tranquila",
-    "seguro", "segura", "barato", "barata", "encantó", "gustó",
-}
+    "seguro", "segura", "barato", "barata", "encantó", "gustó"}
 
 # Từ thể hiện cảm xúc tiêu cực.
 NEGATIVE_WORDS = {
@@ -69,8 +60,7 @@ NEGATIVE_WORDS = {
     "malo", "mala", "malos", "malas", "mal", "horrible",
     "sucio", "sucia", "sucios", "sucias", "ruidoso",
     "ruidosa", "ruidosos", "ruidosas", "inseguro", "insegura",
-    "caro", "cara", "incómodo", "incómoda",
-}
+    "caro", "cara", "incómodo", "incómoda"}
 
 NEGATIONS = {"not", "no", "never", "neither", "nor", "nunca", "jamás"}
 
@@ -90,7 +80,6 @@ def detect_language(text):
         language = detect(text)
     except LangDetectException:
         return "und"
-
     # Đưa mã tiếng Trung về dạng hai chữ cái như format của LLM.
     if language in {"zh-cn", "zh-tw"}:
         return "zh"
@@ -118,15 +107,12 @@ def sentence_signals(words):
         if word not in POSITIVE_WORDS and word not in NEGATIVE_WORDS:
             continue
 
-        negated = any(
-            token in NEGATIONS for token in words[max(0, index - 3):index]
-        )
+        negated = any( token in NEGATIONS for token in words[max(0, index - 3):index])
 
         is_positive = word in POSITIVE_WORDS
 
         if negated:
             is_positive = not is_positive
-
         if is_positive:
             positive = True
         else:
@@ -144,16 +130,10 @@ def predict_review(text, aspects):
     unknown_aspects = set(aspects) - set(ASPECT_WORDS)
 
     if unknown_aspects:
-        raise ValueError(
-            f"Baseline chưa có từ khóa cho các aspect: {sorted(unknown_aspects)}"
-        )
+        raise ValueError(f"Baseline chưa có từ khóa cho các aspect: {sorted(unknown_aspects)}")
 
     # Tách câu/đoạn để giảm việc gán cảm xúc sang aspect của câu khác.
-    parts = re.split(
-        r"[.!?;¡¿\n]+|\b(?:but|however|pero|aunque|sin embargo)\b",
-        text,
-        flags=re.IGNORECASE,
-    )
+    parts = re.split(r"[.!?;¡¿\n]+|\b(?:but|however|pero|aunque|sin embargo)\b",text,flags=re.IGNORECASE,)
 
     overall_positive = False
     overall_negative = False
@@ -177,7 +157,6 @@ def predict_review(text, aspects):
 
             if not mentioned:
                 continue
-
             # Gán cảm xúc trong cùng đoạn cho aspect được nhắc đến.
             if positive:
                 aspects_positive.add(aspect)
@@ -197,8 +176,7 @@ def predict_review(text, aspects):
     return {
         "sentiment": sentiment,
         "aspects_positive": sorted(aspects_positive),
-        "aspects_negative": sorted(aspects_negative),
-    }
+        "aspects_negative": sorted(aspects_negative),}
 
 
 def run_baseline(config, reviews_path, snapshot):
@@ -215,14 +193,9 @@ def run_baseline(config, reviews_path, snapshot):
     if not reviews_path.is_file():
         raise FileNotFoundError(f"Không tìm thấy file review QA: {reviews_path}")
 
-    df = pd.read_csv(
-        reviews_path, dtype="string", keep_default_na=False, encoding="utf-8-sig"
-    )
+    df = pd.read_csv(reviews_path, dtype="string", keep_default_na=False, encoding="utf-8-sig")
 
-    required = {
-        "id", "listing_id", "date", "comments_clean",
-        "llm_sample", "manual_sample", "snapshot_date",
-    }
+    required = {"id", "listing_id", "date", "comments_clean","llm_sample", "manual_sample", "snapshot_date"}
 
     missing = required - set(df.columns)
 
@@ -248,9 +221,7 @@ def run_baseline(config, reviews_path, snapshot):
     expected_count = int(config["llm"]["sample_size"])
 
     if len(sample) != expected_count:
-        raise ValueError(
-            f"Có {len(sample)} review LLM, nhưng cấu hình yêu cầu {expected_count}."
-        )
+        raise ValueError(f"Có {len(sample)} review LLM, nhưng cấu hình yêu cầu {expected_count}.")
 
     aspects = config["llm"]["aspects"]
     rows = []
@@ -269,17 +240,14 @@ def run_baseline(config, reviews_path, snapshot):
             "aspects_positive": "",
             "aspects_negative": "",
             "language": "",
-            "baseline_status": "",
-        }
+            "baseline_status": "",}
 
         if not text or text == ".":
             output["baseline_status"] = "empty_comment"
             rows.append(output)
             continue
 
-        automated = (
-            str(row.get("qa_comment_automated", "")).strip().lower() == "true"
-        )
+        automated = (str(row.get("qa_comment_automated", "")).strip().lower() == "true")
 
         if automated:
             output["baseline_status"] = "automated_comment"
@@ -291,13 +259,9 @@ def run_baseline(config, reviews_path, snapshot):
 
         output["sentiment"] = prediction["sentiment"]
 
-        output["aspects_positive"] = json.dumps(
-            prediction["aspects_positive"], ensure_ascii=False
-        )
+        output["aspects_positive"] = json.dumps(prediction["aspects_positive"], ensure_ascii=False)
 
-        output["aspects_negative"] = json.dumps(
-            prediction["aspects_negative"], ensure_ascii=False
-        )
+        output["aspects_negative"] = json.dumps(prediction["aspects_negative"], ensure_ascii=False)
 
         output["baseline_status"] = "success"
         rows.append(output)

@@ -59,8 +59,7 @@ def create_review_schema(aspects):
         sentiment=(Literal["positive", "mixed", "negative"], Field(description="The overall sentiment of the review.")),
         aspects_positive=(list[aspect_type], Field(description="Aspects explicitly mentioned in a positive way.")),
         aspects_negative=(list[aspect_type], Field(description="Aspects explicitly mentioned in a negative way.")),
-        language=(str, Field(description='ISO 639-1 language code, such as "en" or "fr"; use "und" if unknown.')),
-    )
+        language=(str, Field(description='ISO 639-1 language code, such as "en" or "fr"; use "und" if unknown.')))
 
     return ReviewInfo
 
@@ -71,8 +70,7 @@ def make_cache_key(model, prompt, schema):
     content = {
         "model": model,
         "prompt": prompt,
-        "schema": schema,
-    }
+        "schema": schema}
 
     raw = json.dumps(content, ensure_ascii=False, sort_keys=True)
 
@@ -114,8 +112,7 @@ def save_cache(cache_path, key, result, usage):
     item = {
         "key": key,
         "result": result,
-        "usage": usage,
-    }
+        "usage": usage}
 
     with cache_path.open("a", encoding="utf-8") as file:
         file.write(json.dumps(item, ensure_ascii=False) + "\n")
@@ -146,8 +143,7 @@ def read_review_samples(config, qa_paths):
             "date",
             "comments_clean",
             "llm_sample",
-            "manual_sample",
-        }
+            "manual_sample"}
 
         missing = required - set(df.columns)
 
@@ -167,8 +163,7 @@ def read_review_samples(config, qa_paths):
         if len(sample) != expected_count:
             raise ValueError(
                 f"{snapshot}: tìm thấy {len(sample)} review LLM, "
-                f"cần {expected_count} theo config."
-            )
+                f"cần {expected_count} theo config.")
 
         sample["snapshot_date"] = snapshot
         frames.append(sample)
@@ -191,10 +186,8 @@ def call_llm(client, model, prompt, schema):
         response_format={
             "type": "text",
             "mime_type": "application/json",
-            "schema": schema.model_json_schema(),
-        },
-        store=False,
-    )
+            "schema": schema.model_json_schema()},
+        store=False)
 
     if not response.output_text:
         raise ValueError("LLM không trả về nội dung.")
@@ -208,8 +201,7 @@ def call_llm(client, model, prompt, schema):
     usage = {
         "input_tokens": getattr(response_usage, "total_input_tokens", None),
         "output_tokens": getattr(response_usage, "total_output_tokens", None),
-        "thought_tokens": getattr(response_usage, "total_thought_tokens", None),
-    }
+        "thought_tokens": getattr(response_usage, "total_thought_tokens", None)}
 
     return result.model_dump(mode="json"), usage
 
@@ -222,10 +214,7 @@ def review_output_flags(text, result):
     all_aspects = positive + negative
 
     # Danh sách có aspect bị lặp.
-    duplicate_aspect = (
-        len(positive) != len(set(positive))
-        or len(negative) != len(set(negative))
-    )
+    duplicate_aspect = (len(positive) != len(set(positive)) or len(negative) != len(set(negative)))
 
     # Văn bản ngắn nhưng được gán nhiều aspect: chỉ là cảnh báo.
     word_count = len(text.split())
@@ -234,16 +223,12 @@ def review_output_flags(text, result):
     # Kiểm tra bổ sung định dạng mã ngôn ngữ.
     language = result["language"]
 
-    bad_language = (
-        language != "und"
-        and not (len(language) == 2 and language.isascii() and language.isalpha())
-    )
+    bad_language = ( language != "und" and not (len(language) == 2 and language.isascii() and language.isalpha()))
 
     return {
         "llm_flag_duplicate_aspect": duplicate_aspect,
         "llm_flag_short_many_aspects": short_many_aspects,
-        "llm_flag_bad_language": bad_language,
-    }
+        "llm_flag_bad_language": bad_language}
 
 
 def run_llm(config, qa_paths, *, skip_llm=False, refresh_llm=False):
@@ -406,8 +391,7 @@ def run_llm(config, qa_paths, *, skip_llm=False, refresh_llm=False):
                 if not api_key:
                     raise ValueError(
                         f"Chưa có biến môi trường {api_key_env}. "
-                        "Hãy đặt API key trước khi gọi LLM."
-                    )
+                        "Hãy đặt API key trước khi gọi LLM.")
 
                 client = genai.Client(api_key=api_key)
 

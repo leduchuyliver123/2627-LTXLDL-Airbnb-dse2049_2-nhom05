@@ -16,9 +16,7 @@ def read_csv_strings(path):
     if not path.is_file():
         raise FileNotFoundError(f"Không tìm thấy file: {path}")
 
-    return pd.read_csv(
-        path, dtype="string", keep_default_na=False, encoding="utf-8-sig"
-    )
+    return pd.read_csv(path, dtype="string", keep_default_na=False, encoding="utf-8-sig")
 
 
 def require_columns(df, columns, file_name):
@@ -37,11 +35,7 @@ def validate_ids(df, file_name):
         raise ValueError(f"{file_name} có review_id rỗng.")
 
     if df["review_id"].duplicated().any():
-        duplicates = (
-            df.loc[df["review_id"].duplicated(False), "review_id"]
-            .unique()
-            .tolist()
-        )
+        duplicates = (df.loc[df["review_id"].duplicated(False), "review_id"].unique().tolist())
 
         raise ValueError(f"{file_name} có review_id trùng: {duplicates[:10]}")
 
@@ -54,17 +48,12 @@ def parse_aspects(value, allowed_aspects, label):
     Ô rỗng được coi là chưa có dữ liệu.
     """
     if not isinstance(value, str) or not value.strip():
-        raise ValueError(
-            f"{label}: ô aspect rỗng. "
-            "Dùng [] nếu đã xác nhận không có aspect."
-        )
+        raise ValueError(f"{label}: ô aspect rỗng Dùng [] nếu đã xác nhận không có aspect.")
 
     try:
         parsed = json.loads(value)
     except json.JSONDecodeError as error:
-        raise ValueError(
-            f'{label}: aspect phải là JSON list, ví dụ ["location"].'
-        ) from error
+        raise ValueError(f'{label}: aspect phải là JSON list, ví dụ ["location"].') from error
 
     if not isinstance(parsed, list):
         raise ValueError(f"{label}: giá trị phải là JSON list.")
@@ -100,27 +89,16 @@ def sentiment_metrics(truth, prediction):
     if total == 0 or total != len(prediction):
         raise ValueError("Dữ liệu sentiment rỗng hoặc không khớp số dòng.")
 
-    accuracy = sum(
-        actual == predicted for actual, predicted in zip(truth, prediction)
-    ) / total
+    accuracy = sum( actual == predicted for actual, predicted in zip(truth, prediction)) / total
 
     scores = []
 
     for label in SENTIMENTS:
-        tp = sum(
-            actual == label and predicted == label
-            for actual, predicted in zip(truth, prediction)
-        )
+        tp = sum( actual == label and predicted == label for actual, predicted in zip(truth, prediction))
 
-        fp = sum(
-            actual != label and predicted == label
-            for actual, predicted in zip(truth, prediction)
-        )
+        fp = sum( actual != label and predicted == label  for actual, predicted in zip(truth, prediction))
 
-        fn = sum(
-            actual == label and predicted != label
-            for actual, predicted in zip(truth, prediction)
-        )
+        fn = sum( actual == label and predicted != label  for actual, predicted in zip(truth, prediction))
 
         scores.append(f1_score(tp, fp, fn))
 
@@ -137,27 +115,16 @@ def language_metrics(truth, prediction, languages):
     if not languages:
         raise ValueError("Danh sách mã ngôn ngữ đang rỗng.")
 
-    accuracy = sum(
-        actual == predicted for actual, predicted in zip(truth, prediction)
-    ) / total
+    accuracy = sum(actual == predicted for actual, predicted in zip(truth, prediction)) / total
 
     scores = []
 
     for language in languages:
-        tp = sum(
-            actual == language and predicted == language
-            for actual, predicted in zip(truth, prediction)
-        )
+        tp = sum(actual == language and predicted == language  for actual, predicted in zip(truth, prediction))
 
-        fp = sum(
-            actual != language and predicted == language
-            for actual, predicted in zip(truth, prediction)
-        )
+        fp = sum(actual != language and predicted == language  for actual, predicted in zip(truth, prediction))
 
-        fn = sum(
-            actual == language and predicted != language
-            for actual, predicted in zip(truth, prediction)
-        )
+        fn = sum(actual == language and predicted != language  for actual, predicted in zip(truth, prediction))
 
         scores.append(f1_score(tp, fp, fn))
 
@@ -176,10 +143,7 @@ def aspect_metrics(truth_sets, prediction_sets, aspects):
     if not aspects:
         raise ValueError("Danh sách aspect đang rỗng.")
 
-    exact_match = sum(
-        actual == predicted
-        for actual, predicted in zip(truth_sets, prediction_sets)
-    ) / total
+    exact_match = sum(actual == predicted  for actual, predicted in zip(truth_sets, prediction_sets)) / total
 
     total_tp = 0
     total_fp = 0
@@ -187,20 +151,11 @@ def aspect_metrics(truth_sets, prediction_sets, aspects):
     scores = []
 
     for aspect in aspects:
-        tp = sum(
-            aspect in actual and aspect in predicted
-            for actual, predicted in zip(truth_sets, prediction_sets)
-        )
+        tp = sum(aspect in actual and aspect in predicted  for actual, predicted in zip(truth_sets, prediction_sets))
 
-        fp = sum(
-            aspect not in actual and aspect in predicted
-            for actual, predicted in zip(truth_sets, prediction_sets)
-        )
+        fp = sum(  aspect not in actual and aspect in predicted   for actual, predicted in zip(truth_sets, prediction_sets))
 
-        fn = sum(
-            aspect in actual and aspect not in predicted
-            for actual, predicted in zip(truth_sets, prediction_sets)
-        )
+        fn = sum(aspect in actual and aspect not in predicted  for actual, predicted in zip(truth_sets, prediction_sets))
 
         total_tp += tp
         total_fp += fp
@@ -210,19 +165,14 @@ def aspect_metrics(truth_sets, prediction_sets, aspects):
     return {
         "exact_match_accuracy": exact_match,
         "micro_f1": f1_score(total_tp, total_fp, total_fn),
-        "macro_f1": sum(scores) / len(scores),
-    }
+        "macro_f1": sum(scores) / len(scores)}
 
 
 def prepare_predictions(path, snapshot, status_column, prefix):
     """Đọc dự đoán của một phương pháp trong một snapshot."""
     df = read_csv_strings(path)
 
-    required = {
-        "snapshot_date", "review_id", "sentiment",
-        "aspects_positive", "aspects_negative",
-        "language", status_column,
-    }
+    required = {"snapshot_date", "review_id", "sentiment","aspects_positive", "aspects_negative", "language", status_column}
 
     require_columns(df, required, str(path))
     df = df.loc[df["snapshot_date"].eq(snapshot)].copy()
@@ -232,19 +182,14 @@ def prepare_predictions(path, snapshot, status_column, prefix):
 
     validate_ids(df, str(path))
 
-    selected = [
-        "review_id", "sentiment", "aspects_positive",
-        "aspects_negative", "language", status_column,
-    ]
+    selected = ["review_id", "sentiment", "aspects_positive","aspects_negative", "language", status_column]
 
     # Kiểm tra nhãn tay có thuộc tập được chọn theo phân công.
     if prefix == "baseline":
         require_columns(df, {"manual_sample"}, str(path))
         selected.append("manual_sample")
 
-    return df[selected].rename(
-        columns={col: f"{prefix}_{col}" for col in selected if col != "review_id"}
-    )
+    return df[selected].rename(columns={col: f"{prefix}_{col}" for col in selected if col != "review_id"})
 
 
 def evaluate_results(config, manual_labels_path, llm_path, baseline_path, snapshot):
@@ -256,10 +201,7 @@ def evaluate_results(config, manual_labels_path, llm_path, baseline_path, snapsh
     """
     labels = read_csv_strings(manual_labels_path)
 
-    required_labels = {
-        "review_id", "sentiment", "aspects_positive",
-        "aspects_negative", "language",
-    }
+    required_labels = {"review_id", "sentiment", "aspects_positive","aspects_negative", "language"}
 
     require_columns(labels, required_labels, str(manual_labels_path))
 
@@ -276,10 +218,7 @@ def evaluate_results(config, manual_labels_path, llm_path, baseline_path, snapsh
         raise ValueError(f"Nhãn sentiment thiếu hoặc không hợp lệ: {bad_ids[:10]}")
 
     # Giữ nội dung review nếu file nhãn tay có cột review_text.
-    label_columns = [
-        "review_id", "sentiment", "aspects_positive",
-        "aspects_negative", "language",
-    ]
+    label_columns = ["review_id", "sentiment", "aspects_positive","aspects_negative", "language"]
 
     if "review_text" in labels.columns:
         label_columns.append("review_text")
@@ -289,25 +228,18 @@ def evaluate_results(config, manual_labels_path, llm_path, baseline_path, snapsh
             "sentiment": "manual_sentiment",
             "aspects_positive": "manual_aspects_positive",
             "aspects_negative": "manual_aspects_negative",
-            "language": "manual_language",
-        }
-    )
+            "language": "manual_language"})
 
     llm = prepare_predictions(llm_path, snapshot, "llm_status", "llm")
-    baseline = prepare_predictions(
-        baseline_path, snapshot, "baseline_status", "baseline"
-    )
+    baseline = prepare_predictions(baseline_path, snapshot, "baseline_status", "baseline")
 
     # Left join từ nhãn tay để không làm mất review thiếu dự đoán.
-    combined = labels.merge(
-        llm, on="review_id", how="left",
-        validate="one_to_one", indicator="llm_merge",
-    )
+    combined = labels.merge( llm, on="review_id", how="left",
+        validate="one_to_one", indicator="llm_merge")
 
     combined = combined.merge(
         baseline, on="review_id", how="left",
-        validate="one_to_one", indicator="baseline_merge",
-    )
+        validate="one_to_one", indicator="baseline_merge")
 
     missing_llm = combined["llm_merge"].ne("both")
     missing_baseline = combined["baseline_merge"].ne("both")
@@ -316,12 +248,9 @@ def evaluate_results(config, manual_labels_path, llm_path, baseline_path, snapsh
         raise ValueError(
             f"Thiếu dự đoán: LLM={int(missing_llm.sum())}, "
             f"baseline={int(missing_baseline.sum())}. "
-            "Kiểm tra review_id và snapshot."
-        )
+            "Kiểm tra review_id và snapshot.")
 
-    marked_manual = (
-        combined["baseline_manual_sample"].str.strip().str.lower().eq("x")
-    )
+    marked_manual = (combined["baseline_manual_sample"].str.strip().str.lower().eq("x"))
 
     if not marked_manual.all():
         bad_ids = combined.loc[~marked_manual, "review_id"].tolist()
@@ -333,8 +262,7 @@ def evaluate_results(config, manual_labels_path, llm_path, baseline_path, snapsh
     if llm_failed.any() or baseline_failed.any():
         raise ValueError(
             f"Có dòng chưa xử lý thành công: LLM={int(llm_failed.sum())}, "
-            f"baseline={int(baseline_failed.sum())}."
-        )
+            f"baseline={int(baseline_failed.sum())}." )
 
     aspects = config["llm"]["aspects"]
 
@@ -375,8 +303,7 @@ def evaluate_results(config, manual_labels_path, llm_path, baseline_path, snapsh
 
             parsed[column] = [
                 parse_aspects(value, aspects, f"{column}, review_id={review_id}")
-                for review_id, value in zip(combined["review_id"], combined[column])
-            ]
+                for review_id, value in zip(combined["review_id"], combined[column])]
 
     n = len(combined)
     summary_rows = []
@@ -385,20 +312,17 @@ def evaluate_results(config, manual_labels_path, llm_path, baseline_path, snapsh
     language_labels = sorted(
         set(combined["manual_language"])
         | set(combined["llm_language"])
-        | set(combined["baseline_language"])
-    )
+        | set(combined["baseline_language"]))
 
     for method in ("llm", "baseline"):
         sentiment = sentiment_metrics(
             combined["manual_sentiment"].tolist(),
-            combined[f"{method}_sentiment"].tolist(),
-        )
+            combined[f"{method}_sentiment"].tolist())
 
         language = language_metrics(
             combined["manual_language"].tolist(),
             combined[f"{method}_language"].tolist(),
-            language_labels,
-        )
+            language_labels )
 
         for task, metrics in (("sentiment", sentiment), ("language", language)):
             for metric_name, value in metrics.items():
@@ -425,34 +349,24 @@ def evaluate_results(config, manual_labels_path, llm_path, baseline_path, snapsh
                         "task": f"aspects_{polarity}",
                         "metric": metric_name,
                         "value": value,
-                        "n_reviews": n,
-                    }
+                        "n_reviews": n }
                 )
 
-            combined[f"{method}_{polarity}_aspects_correct"] = [
-                actual == predicted
-                for actual, predicted in zip(manual_sets, predicted_sets)
-            ]
+            combined[f"{method}_{polarity}_aspects_correct"] = [actual == predicted  for actual, predicted in zip(manual_sets, predicted_sets)]
 
             # Dự đoán có aspect không xuất hiện trong nhãn tay.
             combined[f"{method}_{polarity}_aspect_thua"] = [
                 json.dumps(sorted(predicted - actual), ensure_ascii=False)
-                for actual, predicted in zip(manual_sets, predicted_sets)
-            ]
+                for actual, predicted in zip(manual_sets, predicted_sets)]
 
             # Nhãn tay có aspect mà phương pháp không dự đoán.
             combined[f"{method}_{polarity}_aspect_thieu"] = [
                 json.dumps(sorted(actual - predicted), ensure_ascii=False)
-                for actual, predicted in zip(manual_sets, predicted_sets)
-            ]
+                for actual, predicted in zip(manual_sets, predicted_sets)]
 
-        combined[f"{method}_sentiment_correct"] = (
-            combined["manual_sentiment"].eq(combined[f"{method}_sentiment"])
-        )
+        combined[f"{method}_sentiment_correct"] = (  combined["manual_sentiment"].eq(combined[f"{method}_sentiment"]))
 
-        combined[f"{method}_language_correct"] = (
-            combined["manual_language"].eq(combined[f"{method}_language"])
-        )
+        combined[f"{method}_language_correct"] = (  combined["manual_language"].eq(combined[f"{method}_language"]))
 
     summary = pd.DataFrame(summary_rows)
 
@@ -472,9 +386,7 @@ def evaluate_results(config, manual_labels_path, llm_path, baseline_path, snapsh
                 f"{method}_sentiment_correct",
                 f"{method}_positive_aspects_correct",
                 f"{method}_negative_aspects_correct",
-                f"{method}_language_correct",
-            ]
-        )
+                f"{method}_language_correct"])
 
     has_error = ~combined[correct_columns].all(axis=1)
 
@@ -508,5 +420,4 @@ def evaluate_results(config, manual_labels_path, llm_path, baseline_path, snapsh
     return {
         "summary": summary_path.resolve(),
         "details": details_path.resolve(),
-        "errors": errors_path.resolve(),
-    }
+        "errors": errors_path.resolve(),}

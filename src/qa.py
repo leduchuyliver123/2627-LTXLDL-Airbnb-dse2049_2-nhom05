@@ -30,13 +30,11 @@ DEFAULTS = {
     "dedupe_keys": {
         "listings": ["snapshot_date", "id"],
         "calendar": ["snapshot_date", "listing_id", "date"],
-        "reviews": ["snapshot_date", "id"],
-    },
+        "reviews": ["snapshot_date", "id"]},
     "required_columns": {
         "listings": ["id", "price", "neighbourhood_cleansed", "analysis_area", "latitude", "longitude"],
         "calendar": ["listing_id", "date", "available"],
-        "reviews": ["id", "listing_id", "date", "comments"],
-    },
+        "reviews": ["id", "listing_id", "date", "comments"]},
     "numeric_ranges": {},
     "check_area_box": True,
     "calendar_expected_days": 365,
@@ -46,17 +44,15 @@ DEFAULTS = {
     "expected": {},                      # số liệu tự kiểm tra theo đề (xem toronto.yaml)
     "auto_comment_patterns": [
         "host canceled this reservation", "host cancelled this reservation",
-        "reservation was canceled", "automated posting",
-    ],
+        "reservation was canceled", "automated posting"],
 }
 
 # Ký tự điều khiển + ký tự vô hình (zero-width, BOM). KHÔNG gồm \n \r \t vì xử lý riêng.
 CONTROL_CHARS = r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u200b-\u200d\u2060\ufeff]"
 
 
-# ------------------------------------------------------------------
+
 # Hàm phụ
-# ------------------------------------------------------------------
 def to_number(series):
     """Chuyển cột số thông thường; giá trị sai hoặc vô cực thành NaN."""
     text = series.astype("string").str.strip()
@@ -159,9 +155,7 @@ def load_areas(config):
     return areas.set_index("analysis_area")
 
 
-# ------------------------------------------------------------------
 # QA từng bảng
-# ------------------------------------------------------------------
 def qa_listings(df, qa, snapshot, config, areas):
     # --- Sửa văn bản ở MỌI cột (name, description... hay có xuống dòng và <br/>) ---
 
@@ -357,9 +351,7 @@ def qa_reviews(df, qa, snapshot, config, areas):
     return df
 
 
-# ------------------------------------------------------------------
 # Tự kiểm tra theo đề (mức snapshot, không phải từng dòng) -> reports/qa_checks.csv
-# ------------------------------------------------------------------
 def snapshot_checks(df, table, snapshot, qa, config):
     exp = qa["expected"]
     rows = []
@@ -455,11 +447,7 @@ def bao_cao_tac_dong_kpi(df, snapshot, config):
     """
     area_col = config.get("kpi", {}).get("area_col", "neighbourhood_cleansed")
 
-    required = {
-        area_col,
-        "review_scores_rating",
-        "qa_range_review_scores_rating",
-    }
+    required = { area_col,"review_scores_rating","qa_range_review_scores_rating"}
 
     if snapshot == price_snapshot(config):
         required.update({"price_num", "price_clean", "qa_price_invalid"})
@@ -467,9 +455,7 @@ def bao_cao_tac_dong_kpi(df, snapshot, config):
     missing = required - set(df.columns)
 
     if missing:
-        raise ValueError(
-            f"{snapshot}: không thể tính tác động KPI vì thiếu cột {sorted(missing)}"
-        )
+        raise ValueError(f"{snapshot}: không thể tính tác động KPI vì thiếu cột {sorted(missing)}")
 
     # Dùng cùng bộ lọc listing với src/kpi.py.
     listing_hop_le = ~_bad(df, LISTING_BAD)
@@ -484,15 +470,13 @@ def bao_cao_tac_dong_kpi(df, snapshot, config):
         bang = pd.DataFrame({
             "area": area,
             "before": before,
-            "after": after,
-        })
+            "after": after})
 
         ket_qua = bang.groupby("area").agg(
             before_n=("before", "count"),
             after_n=("after", "count"),
             before_value=("before", phep_tinh),
-            after_value=("after", phep_tinh),
-        )
+            after_value=("after", phep_tinh))
 
         for khu, dong in ket_qua.iterrows():
             before_value = dong["before_value"]
@@ -525,13 +509,7 @@ def bao_cao_tac_dong_kpi(df, snapshot, config):
     diem_hop_le = listing_hop_le & ~df["qa_range_review_scores_rating"]
     diem_sau = diem_truoc.where(diem_hop_le)
 
-    them_kpi(
-        "avg_review_score",
-        diem_truoc,
-        diem_sau,
-        "mean",
-        "điểm",
-    )
+    them_kpi("avg_review_score",diem_truoc,diem_sau,"mean","điểm")
 
     # 2. Giá trung vị chỉ tính tại snapshot giá.
     if snapshot == price_snapshot(config):
@@ -541,13 +519,7 @@ def bao_cao_tac_dong_kpi(df, snapshot, config):
         gia_hop_le = listing_hop_le & ~df["qa_price_invalid"]
         gia_sau = gia_sach.where(gia_hop_le)
 
-        them_kpi(
-            "median_price",
-            gia_truoc,
-            gia_sau,
-            "median",
-            f'{config["currency"]}/đêm',
-        )
+        them_kpi("median_price", gia_truoc,gia_sau,"median", f'{config["currency"]}/đêm' )
 
     return rows
 QA_FUNCS = {"listings": qa_listings, "calendar": qa_calendar, "reviews": qa_reviews}
@@ -731,7 +703,7 @@ def run_qa(config, filtered):
             first = next(iter(by_snapshot.values()))
             same = all(ids == first for ids in by_snapshot.values())
             checks.append({"snapshot": "tất cả", "table": table, "check": "cùng tập ID ở mọi mốc",
-                           "expected": "True", "actual": str(same), "passed": same})
+                        "expected": "True", "actual": str(same), "passed": same})
 
     report_dir = Path(config["paths"]["reports"])
     report_dir.mkdir(parents=True, exist_ok=True)

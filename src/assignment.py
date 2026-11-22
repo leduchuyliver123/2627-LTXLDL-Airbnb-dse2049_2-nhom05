@@ -101,8 +101,7 @@ def prepare_assignment(config):
 
     sheet_names = {
         "listing_ids": assignment.get("listing_sheet", "Listing"),
-        "review_ids": assignment.get("review_sheet", "Review"),
-    }
+        "review_ids": assignment.get("review_sheet", "Review")}
 
     frames = {}
 
