@@ -6,6 +6,14 @@ Nhóm đóng vai quỹ đầu tư và vận hành căn hộ lưu trú, phân tí
 Airbnb của Toronto theo bốn snapshot. Pipeline kiểm tra chất lượng dữ liệu,
 phân tích review bằng LLM, so sánh với baseline, tính KPI và tạo biểu đồ.
 
+## Phân công thành viên
+
+| Thành viên | Phần phụ trách |
+|---|---|
+| Lê Đức Huy | Xây dựng và tích hợp pipeline; trực quan hóa dữ liệu và kết quả. |
+| Nguyễn Hải Lâm | Kiểm tra, làm sạch dữ liệu (QA); xây dựng và tính các KPI. |
+| Trần Huy Hòa | Phân tích review bằng LLM; xây dựng baseline; gán nhãn tay review. |
+
 ## 1. Dữ liệu và phạm vi
 
 - **Thành phố:** Toronto, Canada.
